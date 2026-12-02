@@ -33,6 +33,12 @@ const SIT_POSES: Record<string, SitPose> = {
   roundTable: { top: 0.4, thigh: 1.5, knee: 1.45, forward: 0 }, // stools
   meditationCircle: { top: 0.165, thigh: 1.45, knee: 0.25, forward: 0 }, // floor cushion, legs out
 }
+// Floor cushions use the model's SitFloor pose instead (legs stretched out, cloak spread behind her),
+// together with the SitFloorDrape shape that lays the cloak, robe and trim over the cushion.
+const FLOOR_SEATS = new Set(['meditationCircle'])
+const DRAPE = 'SitFloorDrape'
+// In SitFloor her boots and staff rest this far below her standing ground, so she is lowered by it.
+const FLOOR_DROP = -0.1264
 // The seat's furniture type, from a seat id such as "sofa-12-0".
 export const seatType = (seatId?: string | null) => (seatId ? seatId.split('-')[0] : '')
 
@@ -157,7 +163,7 @@ export function WizardModel({ look, moving, seat }: { look: AvatarLook; moving: 
   }, [model, look.robe, look.hair, look.skin])
 
   const { actions } = useAnimations(animations, root)
-  const current = useRef<'Walk' | 'Idle' | null>(null)
+  const current = useRef<'Walk' | 'Idle' | 'SitFloor' | null>(null)
 
   useEffect(() => {
     actions.Idle?.reset().play()
@@ -165,11 +171,13 @@ export function WizardModel({ look, moving, seat }: { look: AvatarLook; moving: 
     return () => {
       actions.Idle?.stop()
       actions.Walk?.stop()
+      actions.SitFloor?.stop()
     }
   }, [actions])
 
   useFrame(() => {
-    const want = moving.current ? 'Walk' : 'Idle'
+    const onFloor = FLOOR_SEATS.has(seatType(seat?.current)) && !!actions.SitFloor
+    const want = moving.current ? 'Walk' : onFloor ? 'SitFloor' : 'Idle'
     if (want === current.current) return
     const next = actions[want]
     const prev = current.current ? actions[current.current] : undefined
@@ -188,17 +196,37 @@ export function WizardModel({ look, moving, seat }: { look: AvatarLook; moving: 
     }
     return { thighs: [get('thigh.L'), get('thigh.R')], shins: [get('shin.L'), get('shin.R')] }
   }, [model])
+  // Meshes (and their outlines) that carry the cloak's floor drape.
+  const drapes = useMemo(() => {
+    const out: { influences: number[]; index: number }[] = []
+    model.traverse((o) => {
+      const mesh = o as THREE.Mesh
+      const index = mesh.morphTargetDictionary?.[DRAPE]
+      if (index !== undefined && mesh.morphTargetInfluences) out.push({ influences: mesh.morphTargetInfluences, index })
+    })
+    return out
+  }, [model])
+  const floor = useRef(false)
   const sit = useRef(0)
   const pose = useRef<SitPose>(SIT_POSES.chair)
   const sideAxis = useMemo(() => new THREE.Vector3(), [])
 
   useFrame((_, delta) => {
-    const want = SIT_POSES[seat?.current ?? '']
-    if (want) pose.current = want
+    const type = seatType(seat?.current)
+    const want = SIT_POSES[type]
+    if (want) {
+      pose.current = want
+      floor.current = FLOOR_SEATS.has(type) && drapes.length > 0
+    }
     sit.current = THREE.MathUtils.damp(sit.current, want ? 1 : 0, 8, Math.min(delta, 0.05))
     const s = sit.current < 0.002 ? 0 : sit.current
     const p = pose.current
-    root.current.position.set(0, s * (p.top + HIP_PAD - HIP_STAND), s * p.forward)
+    const f = floor.current
+    if (f) root.current.position.set(0, s * FLOOR_DROP, 0)
+    else root.current.position.set(0, s * (p.top + HIP_PAD - HIP_STAND), s * p.forward)
+    for (const d of drapes) d.influences[d.index] = f ? s : 0
+    // The floor pose comes from its own animation, so the legs are only bent for the other seats.
+    const legS = f ? 0 : s
     root.current.getWorldQuaternion(tmpQuat)
     sideAxis.copy(X_AXIS).applyQuaternion(tmpQuat)
     const bend = (st: BoneState | null, angle: number) => {
@@ -206,13 +234,13 @@ export function WizardModel({ look, moving, seat }: { look: AvatarLook; moving: 
       // A bone the animation does not move keeps our last bend; start again from its own pose.
       if (st.touched && st.bone.quaternion.equals(st.written)) st.bone.quaternion.copy(st.base)
       st.base.copy(st.bone.quaternion)
-      st.touched = s > 0
+      st.touched = legS > 0
       if (!st.touched) return
       swing(st.bone, sideAxis, angle)
       st.written.copy(st.bone.quaternion)
     }
-    for (const t of legs.thighs) bend(t, -p.thigh * s)
-    for (const k of legs.shins) bend(k, p.knee * s)
+    for (const t of legs.thighs) bend(t, -p.thigh * legS)
+    for (const k of legs.shins) bend(k, p.knee * legS)
   })
 
   return (
