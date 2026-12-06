@@ -6572,9 +6572,10 @@ body .jukebox[hidden] {
 }
 
 /* Every room's banner sits in the gilded frame (public/ui/room-banner-frame.png), like the minimap.
-   The frame is drawn 3:1, so the banner keeps that shape: at least --w wide, wider for a long name (it
-   then grows taller with it, never squashed). The name sits between the rails, clear of the corner
-   scrolls, on a dark board inside them. A room could have a frame of its own by setting --frame. */
+   The picture is 3:1; the banner is 10% shorter than that (10:3), taken out of the plain side rails
+   only, so the corner scrolls and the crest keep their drawn shape (see ::after). At least --w wide.
+   The name sits between the rails, on a dark board inside them. A room could have a frame of its own
+   by setting --frame. */
 .banner.framed {
   display: flex;
   flex-direction: column;
@@ -6584,10 +6585,10 @@ body .jukebox[hidden] {
   width: max-content;
   min-width: var(--w);
   max-width: calc(100vw - 32px);
-  aspect-ratio: 3 / 1;
-  /* From --w (a % padding would be measured against the screen): the rails sit 20% / 17% of the
-     height in from top and bottom, and the corner scrolls take 9% each side. */
-  padding: calc(var(--w) * 0.064) calc(var(--w) * 0.09) calc(var(--w) * 0.054);
+  aspect-ratio: 10 / 3;
+  /* From --w (a % padding would be measured against the screen): inside the top and bottom rails, and
+     clear of the corner scrolls at the sides. */
+  padding: calc(var(--w) * 0.064) calc(var(--w) * 0.09) calc(var(--w) * 0.06);
   background: none;
   border-radius: 0;
   box-shadow: none;
@@ -6600,9 +6601,9 @@ body .jukebox[hidden] {
 
 /* The dark board inside the rails (in place of the diamond studs). */
 .banner.framed::before {
-  top: 18.5%;
+  top: calc(var(--w) * 0.062);
   right: 3.4%;
-  bottom: 16%;
+  bottom: calc(var(--w) * 0.064);
   left: 3.4%;
   z-index: -1;
   width: auto;
@@ -6612,13 +6613,19 @@ body .jukebox[hidden] {
   transform: none;
 }
 
-/* The frame itself, over the board. */
+/* The frame itself, over the board, as nine slices: the top band (corner scrolls and crest, 39% of the
+   picture's height), the bottom band (38%) and the side columns (14% of its width) keep their drawn
+   size; only the plain stretch of side rail between them gives up the height. */
 .banner.framed::after {
   inset: 0;
+  box-sizing: border-box;
   width: auto;
   height: auto;
-  background: var(--frame, url('/ui/room-banner-frame.png')) center / 100% 100% no-repeat;
-  border: none;
+  background: none;
+  border-style: solid;
+  border-color: transparent;
+  border-width: calc(var(--w) * 0.13) calc(var(--w) * 0.14) calc(var(--w) * 0.1267);
+  border-image: var(--frame, url('/ui/room-banner-frame.png')) 39% 14% 38% fill stretch;
   transform: none;
   pointer-events: none;
 }
@@ -6635,18 +6642,18 @@ body .jukebox[hidden] {
   }
 }
 
-/* The framed banner is taller (110px), so above phone widths the meditation pill moves down to sit
+/* The framed banner is taller (99px), so above phone widths the meditation pill moves down to sit
    under it, 10px clear: centred under it on wide screens, on the right below 1100px. A focus call keeps
    the pill's own place. */
 @media (min-width: 721px) {
   body:not(:has(.call.focus)) .meditation.mini .meditation-card {
-    top: calc(max(16px, env(safe-area-inset-top)) + 120px);
+    top: calc(max(16px, env(safe-area-inset-top)) + 109px);
   }
 }
 
 @media (min-width: 721px) and (max-width: 1100px) {
   body:not(:has(.call.focus)) .meditation.mini .meditation-card {
-    top: calc(max(12px, env(safe-area-inset-top)) + 120px);
+    top: calc(max(12px, env(safe-area-inset-top)) + 109px);
   }
 }
 
