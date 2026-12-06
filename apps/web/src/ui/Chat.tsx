@@ -12,7 +12,7 @@ const EMOTE_ICONS: [Emote, () => React.JSX.Element, string][] = [
   ['wave', Icon.wave, 'Wave'],
   ['heart', Icon.heart, 'Send a heart'],
   ['laugh', Icon.laugh, 'Laugh'],
-  ['cheer', Icon.cheer, 'Cheer'],
+  ['cheer', Icon.party, 'Cheer'],
 ]
 
 // Messages from the same person within this long are shown under one name.
