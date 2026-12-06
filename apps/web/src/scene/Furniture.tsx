@@ -100,6 +100,119 @@ function Flicker({ children, speed = 9, amount = 0.12 }: { children: ReactNode; 
   return <group ref={ref} userData={{ batchUnit: true }}>{children}</group>
 }
 
+// One tongue of flame, a low-poly cone standing on its base. Each stretches, narrows and leans on its
+// own rhythm, so the fire never moves as one block. Its yellow heart, if it has one, is part of the same
+// group, so it stretches and leans with it and always stays inside its outline.
+type Tongue = { x: number; z: number; h: number; r: number; color: string; k: number; lean: number; speed: number; core?: { color: string; k: number } }
+// The heart's size against its flame (smaller in both height and width, so it never reaches the edge),
+// and how far it sits in front of the flame's middle so it shows through. "In front" means towards the
+// camera, worked out each frame: pushing it along the hearth's own front instead slid it off to one side
+// on screen, because the camera looks at the room from an angle.
+const CORE_H = 0.55
+const CORE_R = 0.5
+const CORE_FORWARD = 0.6
+const toCamera = new THREE.Vector3()
+const turn = new THREE.Quaternion()
+function FlameTongue({ x, z, h, r, color, k, lean, speed, core }: Tongue) {
+  const ref = useRef<THREE.Group>(null!)
+  const heart = useRef<THREE.Mesh>(null)
+  const seed = useRef(Math.random() * 10)
+  useFrame(({ clock, camera }) => {
+    const t = clock.elapsedTime * speed + seed.current
+    const stretch = 1 + Math.sin(t) * 0.16 + Math.sin(t * 2.3 + 1.1) * 0.09
+    ref.current.scale.set(1 - (stretch - 1) * 0.45, stretch, 1 - (stretch - 1) * 0.45)
+    ref.current.rotation.z = lean + Math.sin(t * 0.7 + 2) * 0.09
+    if (heart.current) {
+      // The way to the camera, turned into this flame's own frame, kept level so the heart stays on the
+      // flame's centre line.
+      camera.getWorldDirection(toCamera).negate()
+      toCamera.applyQuaternion(ref.current.getWorldQuaternion(turn).invert())
+      toCamera.y = 0
+      // Looking straight down there is no "towards", so the heart falls back to the hearth's front.
+      if (toCamera.lengthSq() < 1e-6) toCamera.set(0, 0, 1)
+      toCamera.normalize().multiplyScalar(r * CORE_FORWARD)
+      heart.current.position.set(toCamera.x, (h * CORE_H) / 2, toCamera.z)
+    }
+  })
+  return (
+    <group ref={ref} position={[x, 0, z]} userData={{ batchUnit: true }}>
+      <Select enabled>
+        <mesh position={[0, h / 2, 0]} material={glow(color, k)}>
+          <coneGeometry args={[r, h, 5]} />
+        </mesh>
+      </Select>
+      {core && (
+        <Select enabled>
+          <mesh ref={heart} position={[0, (h * CORE_H) / 2, r * CORE_FORWARD]} material={glow(core.color, core.k)}>
+            <coneGeometry args={[r * CORE_R, h * CORE_H, 5]} />
+          </mesh>
+        </Select>
+      )}
+    </group>
+  )
+}
+
+// Three flames: red on either side leaning outwards, and a tall orange one in the middle with a yellow
+// heart.
+const TONGUES: Tongue[] = [
+  { x: -0.21, z: -0.03, h: 0.38, r: 0.13, color: '#e2552c', k: 1.1, lean: 0.16, speed: 6.8 },
+  { x: 0.22, z: -0.04, h: 0.32, r: 0.11, color: '#e2552c', k: 1.1, lean: -0.18, speed: 8.1 },
+  { x: 0, z: 0, h: 0.52, r: 0.17, color: '#ff8a3c', k: 1.15, lean: 0, speed: 7.4, core: { color: '#ffe9a8', k: 1.35 } },
+]
+
+// A spark that drifts up out of the fire, fades and starts again.
+function Spark({ x, delay }: { x: number; delay: number }) {
+  const ref = useRef<THREE.Mesh>(null!)
+  useFrame(({ clock }) => {
+    const life = ((clock.elapsedTime + delay) % 2.6) / 2.6
+    ref.current.position.set(x + Math.sin(life * 9 + delay) * 0.05, 0.25 + life * 0.75, 0.04)
+    ref.current.scale.setScalar(Math.max(0, 1 - life) * (life < 0.08 ? life / 0.08 : 1))
+  })
+  return (
+    <mesh ref={ref} material={glow('#ffc067', 1.6)} userData={{ batchUnit: true }}>
+      <boxGeometry args={[0.03, 0.03, 0.03]} />
+    </mesh>
+  )
+}
+
+// The hearth's fire: crossed logs on a bed of embers, a cluster of flames, a few sparks, and a light
+// that wavers with them so the room around it flickers too.
+function HearthFire() {
+  const light = useRef<THREE.PointLight>(null!)
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime
+    light.current.intensity = 2.5 + Math.sin(t * 7.3) * 0.3 + Math.sin(t * 13.1 + 1.4) * 0.18
+  })
+  return (
+    <>
+      <group position={[0, 0.1, 0.36]}>
+        {/* embers glowing under the logs */}
+        <mesh position={[0, 0, 0]} material={glow('#ff5a1f', 1.3)}>
+          <boxGeometry args={[0.72, 0.04, 0.26]} />
+        </mesh>
+        <mesh position={[-0.2, 0.03, 0.08]} rotation={[0, 0.5, 0]} material={glow('#ff7a2a', 1.4)}>
+          <boxGeometry args={[0.09, 0.05, 0.07]} />
+        </mesh>
+        <mesh position={[0.22, 0.03, 0.06]} rotation={[0, -0.3, 0]} material={glow('#ff7a2a', 1.4)}>
+          <boxGeometry args={[0.08, 0.05, 0.08]} />
+        </mesh>
+        {/* two logs crossed over each other */}
+        <C r={0.065} h={0.78} p={[0, 0.06, 0.02]} c={PAL.woodDark} rot={[0, 0.32, Math.PI / 2]} seg={7} />
+        <C r={0.06} h={0.72} p={[0, 0.12, -0.02]} c={PAL.wood} rot={[0, -0.36, Math.PI / 2]} seg={7} />
+        <group position={[0, 0.08, 0]}>
+          {TONGUES.map((tongue, i) => (
+            <FlameTongue key={i} {...tongue} />
+          ))}
+        </group>
+        <Spark x={-0.06} delay={0} />
+        <Spark x={0.12} delay={0.9} />
+        <Spark x={0.02} delay={1.8} />
+      </group>
+      <pointLight ref={light} position={[0, 0.7, 1]} color="#ffb066" intensity={2.5} distance={5} decay={1.8} />
+    </>
+  )
+}
+
 export function Sway({ children, amount = 0.04 }: { children: ReactNode; amount?: number }) {
   const ref = useRef<THREE.Group>(null!)
   const seed = useRef(Math.random() * 10)
@@ -312,22 +425,8 @@ const PIECES: Record<FurnitureType, () => ReactNode> = {
       <B s={[1.2, 1.2, 0.7]} p={[0, 2.2, -0.14]} c={PAL.stoneDark} />
       <B s={[1.1, 0.8, 0.1]} p={[0, 0.5, 0.26]} c={PAL.ink} />
       <B s={[2.1, 0.1, 0.4]} p={[0, 0.05, 0.42]} c={PAL.stoneDark} />
-      <C r={0.07} h={0.8} p={[0, 0.16, 0.36]} c={PAL.woodDark} rot={[0, 0, Math.PI / 2]} seg={8} />
-      <group position={[0, 0.2, 0.36]}>
-        <Flicker amount={0.2}>
-          <Select enabled>
-            <mesh position={[0, 0.2, 0]} material={glow('#ff8a3c', 1.15)}>
-              <coneGeometry args={[0.24, 0.5, 8]} />
-            </mesh>
-          </Select>
-          <Select enabled>
-            <mesh position={[0.02, 0.14, 0.04]} material={glow('#ffe08a', 1.25)}>
-              <coneGeometry args={[0.13, 0.3, 8]} />
-            </mesh>
-          </Select>
-        </Flicker>
-      </group>
-      <pointLight position={[0, 0.7, 1]} color="#ffb066" intensity={2.5} distance={5} decay={1.8} />      <S r={0.1} p={[-0.7, 1.72, 0]} c={PAL.brass} />
+      <HearthFire />
+      <S r={0.1} p={[-0.7, 1.72, 0]} c={PAL.brass} />
       <B s={[0.3, 0.24, 0.06]} p={[0.5, 1.75, 0]} c={PAL.parchment} />
     </>
   ),
