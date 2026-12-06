@@ -5,6 +5,7 @@ import { alarm, pomodoro, serverNow, stopAlarm, todo, useNet, type PomoState } f
 import { focusTasks, toggleFocus, useTaskView } from '../tasksView'
 import { Company } from './Company'
 import { Icon } from './icons'
+import { usePhone, useSheetPull } from './sheet'
 
 const SPLITS: [number, number][] = [
   [25, 5],
@@ -270,6 +271,9 @@ export function Pomodoro() {
   const plain = pomo.phase === 'timer'
   const alone = pomo.members.length < 2
   useTicking(running)
+  const phone = usePhone()
+  const sheet = phone && open
+  const { drag, style: pulled } = useSheetPull(sheet, () => setOpen(false))
 
   const left = timeLeft(pomo)
   const label = phaseName(pomo)
@@ -312,8 +316,10 @@ export function Pomodoro() {
           </em>
         )}
       </button>
+      {open && sheet && <div className="sheet-scrim" onClick={() => setOpen(false)} />}
       {open && (
-        <div className="pomo" id="pomodoro-panel">
+        <div className={`pomo ${sheet ? 'phone-sheet' : ''}`} id="pomodoro-panel" role={sheet ? 'dialog' : undefined} aria-label={sheet ? 'Timer' : undefined} style={pulled}>
+          {sheet && <div className="sheet-grab" aria-hidden="true" {...drag} />}
           <button
             className="icon-btn pomo-close"
             aria-label="Close timer"

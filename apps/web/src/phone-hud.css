@@ -8,10 +8,10 @@
 
 @media (max-width: 720px) {
 
-  /* Tasks: one more pill under the board (and under the music or meditation pill), built like them. */
+  /* Tasks: one more pill right under the board, built like them. */
   .tasks-pill {
     position: absolute;
-    top: calc(max(12px, env(safe-area-inset-top)) + 254px);
+    top: calc(max(12px, env(safe-area-inset-top)) + 218px);
     left: max(12px, env(safe-area-inset-left));
     display: flex;
     align-items: center;
@@ -37,10 +37,6 @@
     font-weight: 800;
     color: var(--gold);
     font-variant-numeric: tabular-nums;
-  }
-
-  body:has(.phone-sheet) .tasks-pill {
-    visibility: hidden;
   }
 
   /* Chat, folded: the pill above a row of reactions, bottom right. */
@@ -121,5 +117,13 @@
   .chat.chat-sheet input {
     min-width: 0;
     flex: 1;
+  }
+
+  /* The music pill (or the meditation pill, in the grove) comes last in the column: the tools that are
+     always there stay together and never move, and the one that changes with the room sits at the end.
+     Same selectors as in styles.css, so loading after it is enough to win. */
+  body:not(:has(.call.focus)) .jukebox.phone:not(.open),
+  body:not(:has(.call.focus)) .meditation.mini .meditation-card {
+    top: calc(max(12px, env(safe-area-inset-top)) + 254px);
   }
 }
