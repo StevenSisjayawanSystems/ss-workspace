@@ -7,7 +7,6 @@ import { Chat } from './Chat'
 import type { AvatarLook } from '../look'
 import { Icon } from './icons'
 import { Portrait } from './Portrait'
-import { usePhone } from './sheet'
 
 function Stream({ stream, video, muted }: { stream: MediaStream | null; video: boolean; muted?: boolean }) {
   const audio = useRef<HTMLAudioElement>(null)
@@ -66,6 +65,20 @@ function Tile({ id, name, look, stream, cam, mic, self, waiting }: { id: string;
   )
 }
 
+// The call folds to a pill (and opens as a card) on phones, and on any window too short for the full
+// panel to stand between the minimap and the top of the screen.
+const COMPACT_CALL = '(max-width: 720px), (max-height: 700px)'
+function useCompactCall() {
+  const [compact, setCompact] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(COMPACT_CALL).matches)
+  useEffect(() => {
+    const q = matchMedia(COMPACT_CALL)
+    const on = () => setCompact(q.matches)
+    q.addEventListener('change', on)
+    return () => q.removeEventListener('change', on)
+  }, [])
+  return compact
+}
+
 const Btn = ({ label, on, danger, className = '', onClick, children }: { label: string; on?: boolean; danger?: boolean; className?: string; onClick: () => void; children: ReactNode }) => (
   <button className={`icon-btn ${on ? 'on' : ''} ${danger ? 'danger' : ''} ${className}`} aria-label={label} title={label} onClick={onClick}>
     {children}
@@ -84,7 +97,7 @@ export function CallBar() {
   // On a phone the call is a pill in the left column (with your mic and the way back up), and tapping it
   // opens a card built like the meditation player: who is here, the room, a line on how it is going, then
   // the buttons. The tiles stay mounted while it is a pill, hidden, so everyone can still be heard.
-  const phone = usePhone()
+  const phone = useCompactCall()
   const [open, setOpen] = useState(false)
   const [more, setMore] = useState(false)
   useEffect(() => {
