@@ -171,7 +171,7 @@ export function Meditation() {
   return (
     // Hidden rather than unmounted outside the grove, so the player is kept between visits.
     // Both modes share one tree so the video is never re-parented (which would reload it).
-    <div className={`meditation ${focus ? 'focus' : 'mini'}`} hidden={!inside}>
+    <div className={`meditation ${focus ? 'focus' : 'mini'} ${!waiting && seated && !idle ? 'playing' : ''}`} hidden={!inside}>
       <div className="meditation-scrim" onClick={() => setFocus(false)} />
       <div
         className="meditation-card"
@@ -183,6 +183,8 @@ export function Meditation() {
       >
         <div className="meditation-ring" style={{ '--p': progress } as CSSProperties}>
           <div className="meditation-video" ref={holder} />
+          {/* In the small pill the video is hidden; a light breathes in its place while the guide plays. */}
+          <span className="meditation-breath" aria-hidden="true" />
         </div>
         <div className="meditation-text">
           <b>{focus ? TITLE : 'Meditation'}</b>

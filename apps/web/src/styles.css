@@ -6708,3 +6708,78 @@ body .jukebox[hidden] {
 .call:not(.focus):not(.phone-card) .call-error {
   text-align: center;
 }
+
+/* The small pill does not show the video: at that size it cannot be made out, and YouTube draws its own
+   marks over it (a big white pause, loading). In its place a soft gold light breathes, in over four
+   seconds and out over four, while the guide plays, and rests small and still otherwise. The gold ring
+   around it still shows how far along the session is. The full player shows the video as before. */
+.meditation-breath {
+  display: none;
+}
+
+.meditation.mini .meditation-ring {
+  position: relative;
+}
+
+.meditation.mini .meditation-video {
+  opacity: 0;
+}
+
+.meditation.mini .meditation-breath {
+  position: absolute;
+  inset: 3px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #0e1726;
+}
+
+.meditation.mini .meditation-breath::after {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f3d98f 0, var(--gold) 55%, rgba(216, 178, 94, 0) 72%);
+  opacity: 0.7;
+  transform: scale(0.55);
+}
+
+.meditation.mini.playing .meditation-breath::after {
+  animation: meditation-breathe 8s ease-in-out infinite;
+}
+
+@keyframes meditation-breathe {
+
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scale(0.55);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+/* The phone pill's ring is a thin 16px line with nothing inside. */
+@media (max-width: 720px) {
+  .meditation.mini .meditation-breath {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meditation.mini.playing .meditation-breath::after {
+    animation: none;
+    transform: scale(0.9);
+    opacity: 1;
+  }
+}
+
+/* The small meditation pill is part of the HUD, so it stays under dialogs (task list, board, profile
+   and schedule open over scrims at 35 and up) and under a call in focus (30). The full player keeps
+   its own place above everything (40). */
+.meditation.mini .meditation-card {
+  z-index: 20;
+}
