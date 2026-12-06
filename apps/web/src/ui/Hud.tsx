@@ -1,71 +1,19 @@
-import { useEffect, useRef, useState } from 'react'
-import { BOOKABLE_ZONES, GRID_H, GRID_W, ROOMS, roomById } from '@guildhouse/shared'
-import { player, useGame } from '../game'
-import { remotes, useNet } from '../net/net'
+import { useEffect, useState } from 'react'
+import { BOOKABLE_ZONES, QUIET_ZONES, roomById } from '@guildhouse/shared'
+import { useGame } from '../game'
+import { useNet } from '../net/net'
 import { clockText, localHour, skyAt } from '../time'
 import { useStats } from '../stats'
-import { useTaskView } from '../tasksView'
+import { activeList, useTaskView } from '../tasksView'
 import { Invites } from './Company'
 import { Icon } from './icons'
 import { Knock } from './Knock'
 import { Alarm, Pomodoro } from './Pomodoro'
 import { Profile } from './Profile'
 import { Ring } from './Ring'
+import { MiniMap } from './MiniMap'
 import { Roster } from './Roster'
-
-function MiniMap() {
-  const dot = useRef<SVGCircleElement>(null)
-  const zone = useGame((s) => s.zone)
-  const walkTo = useGame((s) => s.walkTo)
-  const others = useRef(new Map<string, SVGCircleElement>())
-  const ids = useNet((s) => s.ids)
-  useEffect(() => {
-    let raf = 0
-    const tick = () => {
-      dot.current?.setAttribute('cx', String(player.x))
-      dot.current?.setAttribute('cy', String(player.z))
-      for (const [id, el] of others.current) {
-        const r = remotes.get(id)
-        if (!r) continue
-        el.setAttribute('cx', String(r.x))
-        el.setAttribute('cy', String(r.z))
-      }
-      raf = requestAnimationFrame(tick)
-    }
-    tick()
-    return () => cancelAnimationFrame(raf)
-  }, [])
-  return (
-    <svg className="minimap" viewBox={`-0.5 -0.5 ${GRID_W} ${GRID_H}`} aria-label="Office map">
-      {ROOMS.map((r) => (
-        <rect
-          key={r.id}
-          className={`${r.id === zone ? 'here' : ''} ${r.outdoor ? 'outdoor' : ''}`}
-          x={r.x0 - 0.5}
-          y={r.z0 - 0.5}
-          width={r.x1 - r.x0 + 1}
-          height={r.z1 - r.z0 + 1}
-          rx={0.6}
-          onClick={() => walkTo((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2)}
-        >
-          <title>{r.name}</title>
-        </rect>
-      ))}
-      {ids.map((id) => (
-        <circle
-          key={id}
-          r={0.65}
-          className="them"
-          ref={(el) => {
-            if (el) others.current.set(id, el)
-            else others.current.delete(id)
-          }}
-        />
-      ))}
-      <circle ref={dot} r={0.8} className="me" />
-    </svg>
-  )
-}
+import { usePhone } from './sheet'
 
 // Local time, in the viewer's own zone, with a sun or moon to match the sky outside.
 function Clock() {
@@ -99,6 +47,27 @@ function NotesPill() {
   )
 }
 
+// On a phone your tasks are one more pill in the left column, under the board; it opens the full list.
+// (On wider screens the quest tracker rides above the chat instead.)
+function TasksPill() {
+  const phone = usePhone()
+  const online = useNet((s) => s.status === 'online')
+  const lists = useNet((s) => s.tasks.lists)
+  const active = useTaskView((s) => s.active)
+  const list = activeList(lists, active)
+  if (!phone || !online || !list) return null
+  const done = list.tasks.filter((t) => t.done).length
+  return (
+    <button className="tasks-pill" title="Open your tasks" onClick={() => useGame.setState({ tasksOpen: true })}>
+      <Icon.tasks />
+      <span>Tasks</span>
+      <i>
+        {done}/{list.tasks.length}
+      </i>
+    </button>
+  )
+}
+
 export function Hud() {
   const zone = useGame((s) => s.zone)
   const room = roomById(zone)
@@ -114,7 +83,7 @@ export function Hud() {
     <div className="hud">
       {BOOKABLE_ZONES.includes(zone) ? (
         // In a meeting room the banner doubles as the way to its schedule.
-        <button className="banner clickable" key={zone} title="Open this room's schedule" onClick={() => useGame.setState({ scheduleOf: zone })}>
+        <button className="banner framed clickable" key={zone} title="Open this room's schedule" onClick={() => useGame.setState({ scheduleOf: zone })}>
           <div className="banner-name">{room.name}</div>
           <div className="banner-blurb">
             <Icon.calendar />
@@ -122,9 +91,9 @@ export function Hud() {
           </div>
         </button>
       ) : (
-        <div className="banner" key={zone}>
+        <div className="banner framed" key={zone}>
           <div className="banner-name">{room.name}</div>
-          <div className="banner-blurb">{room.blurb}</div>
+          <div className="banner-blurb">{QUIET_ZONES.includes(zone) && !/quiet/i.test(room.blurb) ? `${room.blurb} · Quiet room` : room.blurb}</div>
         </div>
       )}
       <button
@@ -155,6 +124,7 @@ export function Hud() {
       <Knock />
       <Profile />
       <NotesPill />
+      <TasksPill />
       <MiniMap />
       <div className="hint">{touch ? 'Tap to walk · pinch to zoom' : 'Click to walk · WASD to move · scroll to zoom'}</div>
     </div>

@@ -1,0 +1,47 @@
+/* Minimap extras: the room pictures and the name tag. The frame, board and rooms are in styles.css. */
+
+/* Drawn into the map in dark ink, faint enough to read as part of it rather than on top of it. */
+.minimap .room-icon {
+  fill: none;
+  stroke: #3a2716;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.62;
+  pointer-events: none;
+}
+
+.minimap .room-icon.outdoor {
+  stroke: #232a10;
+  opacity: 0.6;
+}
+
+/* The room's name, just above it, while hovered or after a long press. */
+.minimap-tag {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, -115%);
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--cream);
+  background: #0e1726;
+  border: 1px solid var(--gold-deep);
+  border-radius: 999px;
+  pointer-events: none;
+  animation: minimap-tag-in 0.12s ease-out;
+}
+
+/* No text selection or the phone's own menu while holding a finger on the map. */
+.minimap-map {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@keyframes minimap-tag-in {
+  from {
+    opacity: 0;
+  }
+}

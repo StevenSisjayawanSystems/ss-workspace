@@ -164,42 +164,101 @@ input {
   position: absolute;
   right: max(16px, env(safe-area-inset-right));
   bottom: max(16px, env(safe-area-inset-bottom));
-  width: min(210px, 40vw);
-  padding: 7px;
+  width: min(240px, 44vw);
+  /* The frame picture's own shape, so its scrolls are never squashed. */
+  aspect-ratio: 480 / 502;
+  padding: 0;
   pointer-events: auto;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
 }
 
-.minimap rect {
-  fill: #223650;
-  stroke: var(--gold-deep);
-  stroke-width: 0.2;
-  cursor: pointer;
-  transition: fill 0.2s;
-}
-
-.minimap rect.outdoor {
-  fill: #34573d;
-}
-
-.minimap rect:hover {
-  fill: #2f4a6c;
-}
-
-.minimap rect.here {
-  fill: var(--gold);
-}
-
-.minimap .me {
-  fill: var(--red);
-  stroke: #fff;
-  stroke-width: 0.3;
+/* The board, filling the frame up to its rails: the same navy as the other panels. */
+.minimap::before {
+  content: '';
+  position: absolute;
+  inset: 6.2% 2.3% 5.8% 2.3%;
+  background: #0e1726;
+  box-shadow: inset 0 0 0 1px var(--teal-ink), inset 0 0 12px rgba(0, 0, 0, 0.45);
   pointer-events: none;
 }
 
+/* The gilded frame itself, laid over the board and the map so its scrolls sit on top. */
+.minimap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/ui/minimap-frame.png') center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+/* The map inside the frame, clear of its corner scrolls and the crests on the top and bottom rails.
+   Placed by percentages of the frame (padding would be measured against the whole screen instead). */
+.minimap-map {
+  position: absolute;
+  top: 10.5%;
+  left: 7.5%;
+  display: block;
+  width: 85%;
+  height: 79.5%;
+}
+
+.minimap rect {
+  fill: #a8814f;
+  stroke: #d8b25e;
+  stroke-width: 0.14;
+  cursor: pointer;
+  transition: fill 0.2s, filter 0.2s;
+}
+
+.minimap rect.outdoor {
+  fill: #6f7a3a;
+}
+
+.minimap rect:hover {
+  fill: #bf9763;
+}
+
+.minimap rect.outdoor:hover {
+  fill: #818d47;
+}
+
+/* The room you are in: a shade lighter, picked out in gold with a faint glow. Quiet enough that the
+   frame and the game stay the brighter things on screen. */
+.minimap rect.here {
+  fill: #c7a06a;
+  stroke: var(--gold);
+  stroke-width: 0.32;
+  filter: drop-shadow(0 0 0.8px rgba(216, 178, 94, 0.7));
+}
+
+.minimap rect.outdoor.here {
+  fill: #87934b;
+}
+
+.minimap rect.door {
+  fill: #c9a46a;
+  stroke: #3a2716;
+  stroke-width: 0.14;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* You: a cream ring round a navy core, which stands out on parchment and moss alike. */
+.minimap .me {
+  fill: #0e1726;
+  stroke: var(--cream);
+  stroke-width: 0.4;
+  filter: drop-shadow(0 0 0.6px rgba(5, 9, 15, 0.9));
+  pointer-events: none;
+}
+
+/* Everyone else: small teal dots, so they never read as you. */
 .minimap .them {
-  fill: #7fd6ff;
-  stroke: #fff;
-  stroke-width: 0.25;
+  fill: #6fb8ad;
+  stroke: var(--teal-ink);
+  stroke-width: 0.2;
   pointer-events: none;
 }
 
@@ -682,6 +741,20 @@ input {
   color: var(--gold);
 }
 
+/* Like a room banner: the room's name, and under it, in the banner's small gold capitals, how the call
+   is going. (Focus mode keeps them side by side in its header.) */
+.call:not(.focus) .call-title {
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  text-align: center;
+}
+
+.call-title span {
+  font: 600 11px var(--ui);
+  letter-spacing: 0.12em;
+}
+
 .call-tiles {
   display: flex;
   gap: 10px;
@@ -732,6 +805,27 @@ input {
   color: var(--teal-ink);
   background: var(--gold);
   border-radius: 50%;
+}
+
+/* A wizard portrait in place of the initial: the same round frame, the picture filling it. */
+.call-initial.face {
+  /* Sized by the tile rather than fixed, so it fills a big tile as well as a small one; nudged up to
+     sit clear of the name strip along the bottom. */
+  top: calc(50% - 9px);
+  width: auto;
+  height: 66%;
+  max-height: 180px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #1b2a3f;
+  box-shadow: 0 0 0 1px var(--gold-deep);
+}
+
+.call-initial.face .portrait {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .call-name {
@@ -845,6 +939,12 @@ input {
   width: 96px;
   height: 96px;
   font-size: 44px;
+}
+
+.call.focus .call-initial.face {
+  top: calc(50% - 9px);
+  width: auto;
+  height: 66%;
 }
 
 .call.focus .call-name {
@@ -1690,7 +1790,7 @@ body:has(.call.focus) .jukebox:not(.open) .juke-video {
 
 /* Responsive lower HUD: avoid collisions with chat, task tracker and hints. */
 .minimap {
-  width: clamp(110px, 15vw, 210px);
+  width: clamp(130px, 17vw, 240px);
 }
 
 /* The centered movement instructions compete with the chat and map in narrower windows. */
@@ -1704,7 +1804,7 @@ body:has(.call.focus) .jukebox:not(.open) .juke-video {
   .minimap {
     right: max(12px, env(safe-area-inset-right));
     bottom: calc(max(12px, env(safe-area-inset-bottom)) + 83px);
-    width: clamp(110px, 20vw, 140px);
+    width: clamp(130px, 24vw, 165px);
   }
 }
 
@@ -1735,34 +1835,31 @@ body:has(.call.focus) .jukebox:not(.open) .juke-tune {
   margin-top: 0;
 }
 
-/* Meditation grove: the guided session, playing for you alone */
+/* Meditation grove: the guided session, playing for you alone.
+   Mini: a pill under the room banner. Focus: the screen dims and the session takes centre stage. */
 .meditation[hidden] {
   display: none;
 }
 
-.meditation {
+.meditation-card {
   position: fixed;
-  left: 50%;
-  bottom: max(16px, env(safe-area-inset-bottom));
-  transform: translateX(-50%);
+  z-index: 40;
   display: flex;
   align-items: center;
-  gap: 12px;
-  max-width: calc(100vw - 32px);
-  padding: 10px 12px;
   background: var(--panel);
-  border-radius: 3px;
   box-shadow: var(--edge);
 }
 
-.meditation-video {
+.meditation-ring {
+  --p: 0;
   flex: none;
-  width: 128px;
-  aspect-ratio: 16 / 9;
+  display: grid;
+  place-items: center;
+}
+
+.meditation-video {
   overflow: hidden;
   background: var(--teal-ink);
-  border: 1px solid var(--gold-deep);
-  border-radius: 2px;
   pointer-events: none;
 }
 
@@ -1774,15 +1871,11 @@ body:has(.call.focus) .jukebox:not(.open) .juke-tune {
 
 .meditation-text {
   min-width: 0;
-  margin-right: 4px;
 }
 
 .meditation-text b,
 .meditation-text span {
   display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .meditation-text b {
@@ -1797,25 +1890,197 @@ body:has(.call.focus) .jukebox:not(.open) .juke-tune {
   font-variant-numeric: tabular-nums;
 }
 
-/* The guide takes the hint's place, and sits above the quiet-room notice when you are seated. */
-body:has(.meditation:not([hidden])) .hint {
+.meditation-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Mini */
+.meditation.mini .meditation-scrim,
+.meditation.mini .meditation-bar,
+.meditation.mini .meditation-restart,
+.meditation.mini .meditation-shrink {
   display: none;
 }
 
-body:has(.meditation:not([hidden])) .call.quiet {
-  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 104px);
+.meditation.mini .meditation-card {
+  top: calc(max(16px, env(safe-area-inset-top)) + 66px);
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 10px;
+  padding: 4px 4px 4px 4px;
+  border-radius: 999px;
+  cursor: pointer;
+  animation: meditation-in 0.3s ease-out;
 }
 
-@media (pointer: coarse) {
-  .meditation {
+.meditation.mini .meditation-card:hover {
+  box-shadow: 0 0 0 1px var(--gold), 0 0 0 2px var(--teal-ink);
+}
+
+.meditation.mini .meditation-ring {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: conic-gradient(var(--gold) calc(var(--p) * 1turn), var(--well) 0);
+}
+
+.meditation.mini .meditation-video {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+
+.meditation.mini .meditation-text {
+  padding-right: 2px;
+}
+
+.meditation.mini .meditation-text b,
+.meditation.mini .meditation-text span {
+  white-space: nowrap;
+}
+
+.meditation.mini .meditation-text b {
+  font-size: 11px;
+}
+
+.meditation.mini .meditation-text span {
+  font-size: 11px;
+}
+
+/* Focus */
+.meditation.focus .meditation-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  background: rgba(5, 9, 15, 0.62);
+  animation: meditation-fade 0.35s ease-out;
+}
+
+.meditation.focus .meditation-card {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  flex-direction: column;
+  gap: 14px;
+  width: min(440px, calc(100vw - 32px));
+  padding: 18px 18px 16px;
+  text-align: center;
+  border-radius: 3px;
+  animation: meditation-rise 0.35s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+
+/* Opening the player moves focus onto the card; that is not a keyboard focus, so no ring. */
+.meditation.focus .meditation-card:focus {
+  outline: none;
+}
+
+.meditation.focus .meditation-ring,
+.meditation.focus .meditation-video {
+  width: 100%;
+}
+
+.meditation.focus .meditation-video {
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--gold-deep);
+  border-radius: 2px;
+}
+
+.meditation.focus .meditation-text b {
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.meditation.focus .meditation-text span {
+  margin-top: 4px;
+}
+
+.meditation-bar {
+  width: 100%;
+  height: 3px;
+  overflow: hidden;
+  background: var(--well);
+  border-radius: 2px;
+}
+
+.meditation-bar i {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  transition: width 1s linear;
+}
+
+.meditation.focus .meditation-play {
+  width: 44px;
+  height: 44px;
+}
+
+/* While you are in focus, the rest of the HUD steps back. */
+body:has(.meditation.focus:not([hidden])) .hint,
+body:has(.meditation.focus:not([hidden])) .joystick {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* On narrower screens the left column (status, clock, timer, board) runs under the banner,
+   so the pill takes the jukebox's slot on the right; the jukebox is silent in the grove anyway. */
+@media (max-width: 1100px) {
+  .meditation.mini .meditation-card {
+    top: calc(max(12px, env(safe-area-inset-top)) + 74px);
     left: auto;
-    right: max(16px, env(safe-area-inset-right));
+    right: max(12px, env(safe-area-inset-right));
     transform: none;
-    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 150px);
+    max-width: calc(100vw - 185px);
+    animation-name: meditation-in-side;
   }
 
-  .meditation-video {
-    width: 96px;
+  .meditation.mini .meditation-text b,
+  .meditation.mini .meditation-text span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  body:has(.meditation.mini:not([hidden])) .jukebox:not(.open) {
+    display: none;
+  }
+
+  body:has(.meditation.mini:not([hidden])) .status {
+    max-width: calc(100vw - 210px);
+  }
+}
+
+@keyframes meditation-in-side {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes meditation-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+}
+
+@keyframes meditation-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes meditation-rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -46%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meditation-card,
+  .meditation-scrim {
+    animation: none !important;
   }
 }
 
@@ -2456,9 +2721,10 @@ body:has(.meditation:not([hidden])) .call.quiet {
     scroll-snap-type: none;
   }
 
-  /* One lane at a time, with a sliver of the next showing so it is plain there is more to swipe to. */
+  /* One whole lane at a time, centred in the frame; the lane tabs above show there is more to swipe to.
+     (A sliver of the next lane left the first and last lanes off-centre, since they cannot scroll past the edge.) */
   .board-surface.features {
-    width: 336%;
+    width: 400%;
     min-width: 0;
     min-height: 240px;
   }
@@ -2935,6 +3201,16 @@ body:has(.meditation:not([hidden])) .call.quiet {
   height: 96px;
   border-radius: 3px;
   box-shadow: var(--edge);
+  overflow: hidden;
+  /* The plain backdrop behind the photographed wizard. */
+  background: #1b2a3f;
+}
+
+.portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .profile-top {
@@ -4962,6 +5238,21 @@ button.task-tag:hover {
   }
 }
 
+/* On touch screens the chat stands above the joystick, so on short ones the open task list gives up
+   height (down to one task's worth) to stay clear of the pills above; on the shortest the chat log
+   does too. */
+@media (pointer: coarse) {
+  .quests ul {
+    max-height: clamp(28px, calc(100dvh - 545px), 92px);
+  }
+}
+
+@media (pointer: coarse) and (max-height: 600px) {
+  .chat:not(.docked) .chat-log {
+    max-height: 44px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   .tasks,
@@ -5053,6 +5344,22 @@ body:has(.pomo) .chat:not(.docked) .chat-log {
   max-height: 60px;
 }
 
+/* Taller windows keep the chat: the timer and the member list then stop short of it, leaving room for
+   the chat with its task tracker (and, on touch screens, the joystick under it), and scroll inside. */
+@media (min-width: 1101px) and (min-height: 801px) {
+  .pomo:not(.phone-sheet),
+  .roster:not(.phone-sheet) {
+    max-height: calc(100dvh - 156px - 300px);
+  }
+}
+
+@media (min-width: 1101px) and (min-height: 801px) and (pointer: coarse) {
+  .pomo:not(.phone-sheet),
+  .roster:not(.phone-sheet) {
+    max-height: calc(100dvh - 232px - 350px);
+  }
+}
+
 body:has(.roster) .chat-people,
 body:has(.pomo) .chat-people {
   max-height: 84px;
@@ -5060,7 +5367,7 @@ body:has(.pomo) .chat-people {
 
 /* Hide lower-left controls only when the viewport cannot fit both panels. */
 @media (max-width: 1100px),
-(max-height: 700px) {
+(max-height: 800px) {
 
   body:has(.pomo) .chat:not(.docked),
   body:has(.pomo) .joystick,
@@ -5858,4 +6165,720 @@ button.task-star:active {
 /* Hide the jukebox while offline. */
 body .jukebox[hidden] {
   display: none;
+}
+/* Phones. The jukebox folds into a pill in the left column (title, play), and the jukebox, timer and
+   member list all open as sheets from the bottom of the screen (ui/sheet.tsx). The meditation pill
+   takes the jukebox pill's place in the grove. Desktop keeps its panels. These come last so they win
+   over the layout rules above. */
+.sheet-grab,
+.sheet-scrim {
+  display: none;
+}
+
+@media (max-width: 720px) {
+
+  /* Collapsed, it is one more pill like the clock and timer: the same height and border. */
+  body .jukebox.phone:not(.open),
+  body:has(.call.focus) .jukebox.phone:not(.open) {
+    width: max-content;
+    max-width: min(210px, calc(100vw - 150px));
+    padding: 2px 6px 2px 5px;
+    font-size: 13px;
+    background: var(--well);
+    border: 1px solid var(--gold-deep);
+    border-radius: 999px;
+    box-shadow: none;
+  }
+
+  /* The next pill in the left column, under Board. A focus call keeps the jukebox in its own place
+     at the top. */
+  body:not(:has(.call.focus)) .jukebox.phone:not(.open) {
+    top: calc(max(12px, env(safe-area-inset-top)) + 218px);
+    right: auto;
+    left: max(12px, env(safe-area-inset-left));
+  }
+
+  /* Arrives the way the meditation pill does: a short fade as it settles into place. Plays when the
+     pill appears (joining, leaving the grove) and when a sheet folds back into it. */
+  body .jukebox.phone:not(.open) {
+    animation: meditation-in-side 0.3s ease-out;
+  }
+
+  body .jukebox.phone:not(.open) .juke-head {
+    gap: 6px;
+  }
+
+  /* The note is a small gold mark, not a big button. */
+  body .jukebox.phone:not(.open) .juke-head>.icon-btn:first-child {
+    width: 20px;
+    height: 20px;
+    color: var(--gold);
+    background: none;
+    border: none;
+  }
+
+  body .jukebox.phone:not(.open) .juke-head>.icon-btn:first-child svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  body .jukebox.phone:not(.open) .juke-head>.juke-now {
+    display: block;
+    cursor: pointer;
+  }
+
+  body .jukebox.phone:not(.open) .juke-title {
+    font-size: inherit;
+    font-weight: 700;
+  }
+
+  body .jukebox.phone:not(.open) .juke-head>.juke-play {
+    display: inline-grid;
+    width: 20px;
+    height: 20px;
+  }
+
+  body .jukebox.phone:not(.open) .juke-head>.juke-play svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  /* Volume lives in the sheet. */
+  body .jukebox.phone:not(.open) .juke-sub,
+  body .jukebox.phone:not(.open) .juke-head>.juke-mute {
+    display: none;
+  }
+
+  /* Sheets */
+  .sheet-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 33;
+    background: rgba(5, 9, 15, 0.5);
+    pointer-events: auto;
+    animation: sheet-fade 0.2s ease-out;
+  }
+
+  /* Doubled class: stronger than the older width rules for the open jukebox. */
+  body .phone-sheet.phone-sheet,
+  body:has(.call.focus) .phone-sheet.phone-sheet {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 34;
+    width: auto;
+    max-width: none;
+    max-height: 82dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 14px calc(14px + env(safe-area-inset-bottom));
+    border-radius: 14px 14px 0 0;
+    transform: none;
+    pointer-events: auto;
+    animation: sheet-rise 0.24s ease-out;
+    transition: transform 0.18s ease-out;
+  }
+
+  /* The handle to pull a sheet down by; it stays at the top while the sheet scrolls. */
+  .phone-sheet>.sheet-grab {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: 22px;
+    margin: 0 -14px 2px;
+    background: var(--panel);
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .phone-sheet>.sheet-grab::before {
+    content: '';
+    display: block;
+    width: 44px;
+    height: 5px;
+    margin: 9px auto 0;
+    border-radius: 3px;
+    background: var(--gold-deep);
+  }
+
+  /* Every sheet clears the lower controls the same way the timer always has. */
+  body:has(.phone-sheet) .quests,
+  body:has(.phone-sheet) .chat:not(.docked),
+  body:has(.phone-sheet) .joystick {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* The timer's close button sits below the handle, and above it in the stacking order: the handle is
+     sticky with a solid background, so once the sheet scrolls even a little it would slide over the
+     button and cut off its top. */
+  .pomo.phone-sheet .pomo-close {
+    top: 28px;
+    z-index: 2;
+  }
+
+  .roster.phone-sheet .roster-head:first-of-type {
+    touch-action: none;
+  }
+
+  body .jukebox.phone-sheet .juke-head {
+    flex-wrap: nowrap;
+    touch-action: none;
+  }
+
+  body .jukebox.phone-sheet .juke-now {
+    flex: 1 1 auto;
+  }
+
+  body .jukebox.phone-sheet .juke-video {
+    display: block;
+    width: 100%;
+    margin: 10px 0 0;
+  }
+
+  /* Meditation: in the grove its pill takes the jukebox pill's place, built the same way:
+     a small gold mark, the name, the time left in gold, then pause. */
+  body:not(:has(.call.focus)) .meditation.mini .meditation-card {
+    top: calc(max(12px, env(safe-area-inset-top)) + 218px);
+    right: auto;
+    left: max(12px, env(safe-area-inset-left));
+    max-width: min(230px, calc(100vw - 150px));
+    gap: 6px;
+    padding: 2px 6px 2px 7px;
+    font-size: 13px;
+    background: var(--well);
+    border: 1px solid var(--gold-deep);
+    box-shadow: none;
+  }
+
+  /* The mark is a thin ring that fills as the session goes on. The guide video keeps playing inside
+     it, out of sight. */
+  .meditation.mini .meditation-ring {
+    width: 16px;
+    height: 16px;
+    background: conic-gradient(var(--gold) calc(var(--p) * 1turn), var(--gold-deep) 0);
+    -webkit-mask: radial-gradient(circle, transparent 5px, #000 5.5px);
+    mask: radial-gradient(circle, transparent 5px, #000 5.5px);
+  }
+
+  .meditation.mini .meditation-video {
+    width: 12px;
+    opacity: 0;
+  }
+
+  .meditation.mini .meditation-text {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding-right: 0;
+  }
+
+  /* Plain type like "Music" and "Timer", not the display capitals used on desktop. */
+  .meditation.mini .meditation-text b,
+  .meditation.mini .meditation-text span {
+    display: inline;
+    font: inherit;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .meditation.mini .meditation-text b {
+    font-weight: 700;
+  }
+
+  .meditation.mini .meditation-text span {
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The same small button as the play button on the music pill. */
+  .meditation.mini .meditation-play {
+    width: 20px;
+    height: 20px;
+  }
+
+  .meditation.mini .meditation-play svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  /* The status line no longer shares its row with the meditation pill. */
+  body:has(.meditation.mini:not([hidden])) .status {
+    max-width: calc(100vw - 24px);
+  }
+
+  /* The pills in the left column live outside the HUD's layer, so an open sheet hides them rather
+     than dimming them. */
+  body:has(.phone-sheet) .meditation.mini .meditation-card,
+  body:has(.phone-sheet) .jukebox.phone:not(.open) {
+    visibility: hidden;
+  }
+
+  @keyframes sheet-rise {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes sheet-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+/* Every pill in the left column (status, clock, timer, board, tasks, music or meditation) is exactly
+   the same height, whatever is inside it. 36px apart, so the gaps between them match too. */
+@media (max-width: 720px) {
+
+  body .status,
+  body .clock,
+  body .pomo-pill,
+  body .notes-pill,
+  body .tasks-pill,
+  body:not(:has(.call.focus)) .meditation.mini .meditation-card {
+    box-sizing: border-box;
+    height: 28px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  /* The same space after the last thing in every pill (text or button): 13px plus the 1px border. */
+  body .status,
+  body .clock,
+  body .pomo-pill,
+  body .notes-pill,
+  body .tasks-pill,
+  body:not(:has(.call.focus)) .jukebox.phone:not(.open),
+  body:not(:has(.call.focus)) .meditation.mini .meditation-card {
+    padding-right: 13px;
+  }
+
+  /* And the same space before the icon: these two carry their icon in a slightly wider box. */
+  body:not(:has(.call.focus)) .jukebox.phone:not(.open) {
+    padding-left: 7px;
+  }
+
+  body:not(:has(.call.focus)) .meditation.mini .meditation-card {
+    padding-left: 9px;
+  }
+
+  /* Before the session starts there is no pause button; its empty row must not add a gap. */
+  .meditation.mini .meditation-controls:not(:has(.meditation-play)) {
+    display: none;
+  }
+
+  /* The status line is plain text, so its line fills the pill to centre it. */
+  body .status {
+    line-height: 26px;
+  }
+
+  body:not(:has(.call.focus)) .jukebox.phone:not(.open) {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  body:not(:has(.call.focus)) .jukebox.phone:not(.open) .juke-head {
+    height: 26px;
+  }
+}
+
+/* The clock's type shrinks on narrow phones; the pill beside it follows. */
+@media (max-width: 600px) {
+
+  body .jukebox.phone:not(.open),
+  body:has(.call.focus) .jukebox.phone:not(.open),
+  body:not(:has(.call.focus)) .meditation.mini .meditation-card {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) {
+
+  body .phone-sheet.phone-sheet,
+  body .jukebox.phone:not(.open),
+  .sheet-scrim {
+    animation: none;
+  }
+}
+
+/* Quiet rooms: seated, all there is to do is stand up again, so it is one small pill at the bottom
+   centre rather than a call panel. (The grove's meditation player carries its own Stand up.) */
+.stand-pill {
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 15px 0 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cream);
+  background: var(--panel);
+  border: 1px solid var(--gold-deep);
+  border-radius: 999px;
+  box-shadow: none;
+  cursor: pointer;
+  animation: stand-in 0.3s ease-out;
+}
+
+.stand-pill:hover,
+.meditation-stand:hover {
+  border-color: var(--gold);
+}
+
+.stand-pill svg,
+.meditation-stand svg {
+  width: 15px;
+  height: 15px;
+  color: var(--gold);
+}
+
+@keyframes stand-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+}
+
+/* In the meditation player: a labelled button beside play and pause. */
+.meditation-stand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px 0 11px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cream);
+  background: var(--well);
+  border: 1px solid var(--gold-deep);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* In the small pill there is only room for the mark: a round button like play and pause. */
+.meditation.mini .meditation-stand {
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+}
+
+.meditation.mini .meditation-stand span {
+  display: none;
+}
+
+.meditation.mini .meditation-stand svg {
+  width: 12px;
+  height: 12px;
+}
+
+.meditation.mini .meditation-controls {
+  gap: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stand-pill {
+    animation: none;
+  }
+}
+
+/* Phones: the bottom centre belongs to the joystick and the chat column, so Stand up joins the chat
+   column at the bottom right, on top of the chat pill (38px pill + 8px + 40px reactions + 22px edge). */
+@media (max-width: 720px) {
+  .stand-pill {
+    left: auto;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(max(22px, env(safe-area-inset-bottom)) + 94px);
+    transform: none;
+    height: 38px;
+    padding: 0 16px 0 13px;
+    font-size: 14px;
+    animation-name: stand-in-side;
+  }
+}
+
+/* Seated in a quiet room, Stand up takes the hint's place at the bottom centre. */
+body:has(.stand-pill) .hint {
+  display: none;
+}
+
+/* Where the bottom centre is taken (touch screens, and windows too narrow for it between the chat
+   and the map), Stand up stands on top of the minimap at the bottom right, like the call card. */
+@media (min-width: 721px) and (pointer: coarse),
+(min-width: 721px) and (max-width: 1000px) {
+  .stand-pill {
+    left: auto;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + clamp(130px, 17vw, 240px) * 502 / 480 + 10px);
+    transform: none;
+    animation-name: stand-in-side;
+  }
+}
+
+@media (min-width: 721px) and (max-width: 768px) {
+  .stand-pill {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 83px + clamp(130px, 24vw, 165px) * 502 / 480 + 10px);
+  }
+}
+
+@keyframes stand-in-side {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Every room's banner sits in the gilded frame (public/ui/room-banner-frame.png), like the minimap.
+   The picture is 3:1; the banner is 10% shorter than that (10:3), taken out of the plain side rails
+   only, so the corner scrolls and the crest keep their drawn shape (see ::after). At least --w wide.
+   The name sits between the rails, on a dark board inside them. A room could have a frame of its own
+   by setting --frame. */
+.banner.framed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  --w: 330px;
+  width: max-content;
+  min-width: var(--w);
+  max-width: calc(100vw - 32px);
+  aspect-ratio: 10 / 3;
+  /* From --w (a % padding would be measured against the screen): inside the top and bottom rails, and
+     clear of the corner scrolls at the sides. */
+  padding: calc(var(--w) * 0.064) calc(var(--w) * 0.09) calc(var(--w) * 0.06);
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* The name stays on one line, so the banner keeps the frame's shape. */
+.banner.framed .banner-name {
+  white-space: nowrap;
+}
+
+/* The dark board inside the rails (in place of the diamond studs). */
+.banner.framed::before {
+  top: calc(var(--w) * 0.062);
+  right: 3.4%;
+  bottom: calc(var(--w) * 0.064);
+  left: 3.4%;
+  z-index: -1;
+  width: auto;
+  height: auto;
+  background: var(--panel);
+  border: none;
+  transform: none;
+}
+
+/* The frame itself, over the board, as nine slices: the top band (corner scrolls and crest, 39% of the
+   picture's height), the bottom band (38%) and the side columns (14% of its width) keep their drawn
+   size; only the plain stretch of side rail between them gives up the height. */
+.banner.framed::after {
+  inset: 0;
+  box-sizing: border-box;
+  width: auto;
+  height: auto;
+  background: none;
+  border-style: solid;
+  border-color: transparent;
+  border-width: calc(var(--w) * 0.13) calc(var(--w) * 0.14) calc(var(--w) * 0.1267);
+  border-image: var(--frame, url('/ui/room-banner-frame.png')) 39% 14% 38% fill stretch;
+  transform: none;
+  pointer-events: none;
+}
+
+/* Narrow windows: small enough to clear the status pill below it on the left (the full-size banner
+   reaches it below about 700px wide). */
+@media (max-width: 700px) {
+  .banner.framed {
+    /* As wide as it can be and still end above the status pill: 12px + 240 x 0.3 = 84px. */
+    --w: 240px;
+  }
+
+  /* Smaller type than the plain banner's, so the name has room around it inside the frame, and the
+     longest one (Council Chamber II) still fits. */
+  .banner.framed .banner-name {
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    line-height: 1.25;
+  }
+
+  .banner.framed .banner-blurb {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    line-height: 1.3;
+  }
+}
+
+/* The framed banner is taller (99px), so above phone widths the meditation pill moves down to sit
+   under it, 10px clear: centred under it on wide screens, on the right below 1100px. A focus call keeps
+   the pill's own place. */
+@media (min-width: 721px) {
+  body:not(:has(.call.focus)) .meditation.mini .meditation-card {
+    top: calc(max(16px, env(safe-area-inset-top)) + 109px);
+  }
+}
+
+@media (min-width: 721px) and (max-width: 1100px) {
+  body:not(:has(.call.focus)) .meditation.mini .meditation-card {
+    top: calc(max(12px, env(safe-area-inset-top)) + 109px);
+  }
+}
+
+/* The call card, when it is not centred at the bottom (touch screens, and windows too narrow for it to
+   sit between the chat and the map), stands on top of the minimap at the bottom right, 10px clear,
+   instead of overlapping it. The map's height follows from its width (the frame is 480 by 502). */
+@media (min-width: 721px) and (pointer: coarse),
+(min-width: 721px) and (max-width: 1000px) {
+  body .call:not(.focus):not(.quiet) {
+    left: auto;
+    right: max(16px, env(safe-area-inset-right));
+    transform: none;
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + clamp(130px, 17vw, 240px) * 502 / 480 + 10px);
+    /* Never wider than the room the chat leaves it; with many people the tiles scroll sideways. */
+    max-width: calc(100vw - 370px);
+  }
+}
+
+/* Centred at the bottom (wide windows with a mouse), the call card stays between the chat on the left
+   and the map on the right however many people join; their tiles scroll sideways instead. */
+@media (min-width: 1001px) and (pointer: fine) {
+  .call:not(.focus):not(.quiet):not(.phone-mini):not(.phone-card) {
+    max-width: calc(100vw - 708px);
+  }
+}
+
+/* Opened on a window this narrow, the jukebox would reach the room banner's lower corner, so it opens
+   just under the banner instead (the closed pill keeps its place beside it). */
+@media (min-width: 721px) and (max-width: 960px) {
+  body .jukebox.open:not(.phone-sheet) {
+    top: calc(max(12px, env(safe-area-inset-top)) + 109px);
+  }
+}
+
+/* Below 768px the map is smaller and sits 83px up from the bottom edge. */
+@media (min-width: 721px) and (max-width: 768px) {
+  body .call:not(.focus):not(.quiet) {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 83px + clamp(130px, 24vw, 165px) * 502 / 480 + 10px);
+  }
+}
+
+/* The small call tile (not focus, not the phone card): the portrait gets the same room around it as in
+   the big tile. It takes 75% of the space above the name strip, centred in it, and the tile is a little
+   taller so the circle does not shrink. (It used to fill 86% and start 4px from the top edge, so it
+   looked top-heavy.) */
+.call:not(.focus):not(.phone-card) .call-tile:not(.video) {
+  height: 88px;
+}
+
+.call:not(.focus):not(.phone-card) .call-initial.face {
+  --strip: 19px;
+  top: calc((100% - var(--strip)) / 2);
+  height: calc((100% - var(--strip)) * 0.75);
+}
+
+/* The small call card lines everything up on one centre line, like its row of buttons: the title, the
+   tiles (centred while they fit; with many people they still scroll from the left) and any message. */
+.call:not(.focus):not(.phone-card) .call-title {
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: 18px;
+  row-gap: 2px;
+}
+
+.call:not(.focus):not(.phone-card) .call-tiles {
+  justify-content: safe center;
+}
+
+.call:not(.focus):not(.phone-card) .call-error {
+  text-align: center;
+}
+
+/* The small pill does not show the video: at that size it cannot be made out, and YouTube draws its own
+   marks over it (a big white pause, loading). In its place a soft gold light breathes, in over four
+   seconds and out over four, while the guide plays, and rests small and still otherwise. The gold ring
+   around it still shows how far along the session is. The full player shows the video as before. */
+.meditation-breath {
+  display: none;
+}
+
+.meditation.mini .meditation-ring {
+  position: relative;
+}
+
+.meditation.mini .meditation-video {
+  opacity: 0;
+}
+
+.meditation.mini .meditation-breath {
+  position: absolute;
+  inset: 3px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #0e1726;
+}
+
+.meditation.mini .meditation-breath::after {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f3d98f 0, var(--gold) 55%, rgba(216, 178, 94, 0) 72%);
+  opacity: 0.7;
+  transform: scale(0.55);
+}
+
+.meditation.mini.playing .meditation-breath::after {
+  animation: meditation-breathe 8s ease-in-out infinite;
+}
+
+@keyframes meditation-breathe {
+
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scale(0.55);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+/* The phone pill's ring is a thin 16px line with nothing inside. */
+@media (max-width: 720px) {
+  .meditation.mini .meditation-breath {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meditation.mini.playing .meditation-breath::after {
+    animation: none;
+    transform: scale(0.9);
+    opacity: 1;
+  }
+}
+
+/* The small meditation pill is part of the HUD, so it stays under dialogs (task list, board, profile
+   and schedule open over scrims at 35 and up) and under a call in focus (30). The full player keeps
+   its own place above everything (40). */
+.meditation.mini .meditation-card {
+  z-index: 20;
 }

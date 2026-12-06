@@ -1,7 +1,20 @@
+import { useRef } from 'react'
 import type { AvatarLook } from '../look'
+import { usePortrait } from '../portrait/usePortrait'
 
-// A flat little portrait of someone's avatar, drawn from the same colours as the figure in the world.
+// Someone's profile picture: their wizard, photographed from the 3D model in their colours.
 export function Portrait({ look }: { look: AvatarLook }) {
+  const url = usePortrait(look)
+  // While a new look is on its way (picking swatches), keep showing the last picture rather than a gap.
+  const last = useRef<string | null>(null)
+  if (url === 'failed') return <FlatPortrait look={look} />
+  if (url) last.current = url
+  const shown = url ?? last.current
+  return <div className="portrait">{shown && <img src={shown} alt="" draggable={false} />}</div>
+}
+
+// The flat drawing, for browsers that cannot draw 3D.
+function FlatPortrait({ look }: { look: AvatarLook }) {
   return (
     <svg className="portrait" viewBox="0 0 96 96" aria-hidden="true">
       <rect width="96" height="96" fill="#1b2a3f" />

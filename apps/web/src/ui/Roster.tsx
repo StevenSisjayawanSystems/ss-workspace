@@ -6,6 +6,7 @@ import { bedFor, joinCallIn, jukebox, pomodoro, remotes, ringPerson, seedOf, ser
 import { LEVELS_EXPLAINED } from './Profile'
 import { useStats } from '../stats'
 import { Icon } from './icons'
+import { usePhone, useSheetPull } from './sheet'
 
 interface Row {
   id: string
@@ -91,6 +92,9 @@ function Person({ row }: { row: Row }) {
 
 // Who is here, where, and for how long, plus your own progress.
 export function Roster({ onClose }: { onClose: () => void }) {
+  // On a phone the list opens as a sheet from the bottom of the screen.
+  const sheet = usePhone()
+  const { drag, style: pulled } = useSheetPull(sheet, onClose)
   const ids = useNet((s) => s.ids)
   const selfJoinedAt = useNet((s) => s.selfJoinedAt)
   const profile = useGame((s) => s.profile)
@@ -130,8 +134,11 @@ export function Roster({ onClose }: { onClose: () => void }) {
   ]
 
   return (
-    <div className="roster">
-      <div className="roster-head">
+    <>
+    {sheet && <div className="sheet-scrim" onClick={onClose} />}
+    <div className={`roster ${sheet ? 'phone-sheet' : ''}`} role={sheet ? 'dialog' : undefined} aria-label={sheet ? 'In the guildhouse' : undefined} style={pulled}>
+      {sheet && <div className="sheet-grab" aria-hidden="true" {...drag} />}
+      <div className="roster-head" {...drag}>
         <span>In the guildhouse</span>
         <button className="icon-btn small" aria-label="Close" title="Close" onClick={onClose}>
           <Icon.close />
@@ -229,5 +236,6 @@ export function Roster({ onClose }: { onClose: () => void }) {
         </ul>
       </div>
     </div>
+    </>
   )
 }

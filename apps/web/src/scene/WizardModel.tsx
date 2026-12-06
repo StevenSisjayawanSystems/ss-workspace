@@ -61,7 +61,7 @@ function swing(bone: THREE.Object3D, worldAxis: THREE.Vector3, angle: number) {
 }
 
 // Draco decoder served from public/draco (copied from three/examples/jsm/libs/draco/gltf) rather than a CDN.
-const DRACO_PATH = '/draco/'
+export const DRACO_PATH = '/draco/'
 
 useGLTF.preload(WIZARD_URL, DRACO_PATH)
 
@@ -119,6 +119,43 @@ outlineMaterial.customProgramCacheKey = () => 'wizard-outline'
 
 const noRaycast = () => {}
 
+// Swaps a fresh copy of the model over to the cel-shaded materials for this look and gives it its ink
+// outline. Shared by the figure in the world and the portrait renderer, so both always match.
+export function dressWizard(copy: THREE.Object3D, look: AvatarLook) {
+  const skinned: THREE.SkinnedMesh[] = []
+  copy.traverse((o) => {
+    const mesh = o as THREE.Mesh
+    if (!mesh.isMesh) return
+    // Remember the material from the file; the toon version is chosen from it and the look.
+    mesh.userData.source = mesh.material
+    mesh.material = toToon(mesh.material as THREE.Material, look)
+    // Her real shadow, so the walk and the swing of the cloak show on the floor too.
+    mesh.castShadow = true
+    // Clicks use the invisible hit cylinder in Player/Remotes; skinned raycasts are expensive.
+    mesh.raycast = noRaycast
+    if ((o as THREE.SkinnedMesh).isSkinnedMesh) skinned.push(o as THREE.SkinnedMesh)
+  })
+  // Added after the traversal so the outlines are not visited (and outlined) themselves.
+  for (const body of skinned) {
+    if (NO_OUTLINE.has((body.material as THREE.Material).name)) continue
+    const line = new THREE.SkinnedMesh(body.geometry, outlineMaterial)
+    line.position.copy(body.position)
+    line.quaternion.copy(body.quaternion)
+    line.scale.copy(body.scale)
+    line.bind(body.skeleton, body.bindMatrix)
+    line.raycast = noRaycast
+    body.parent?.add(line)
+  }
+}
+
+// Changes the colours of a model already dressed by dressWizard.
+export function recolorWizard(model: THREE.Object3D, look: AvatarLook) {
+  model.traverse((o) => {
+    const source = o.userData.source as THREE.Material | undefined
+    if (source) (o as THREE.Mesh).material = toToon(source, look)
+  })
+}
+
 export function WizardModel({ look, moving, seat }: { look: AvatarLook; moving: RefObject<boolean>; seat?: RefObject<string> }) {
   const root = useRef<THREE.Group>(null!)
   const { scene, animations } = useGLTF(WIZARD_URL, DRACO_PATH)
@@ -126,40 +163,14 @@ export function WizardModel({ look, moving, seat }: { look: AvatarLook; moving: 
   // Each player needs its own skeleton, so clone with SkeletonUtils rather than Object3D.clone().
   const model = useMemo(() => {
     const copy = cloneSkinned(scene)
-    const skinned: THREE.SkinnedMesh[] = []
-    copy.traverse((o) => {
-      const mesh = o as THREE.Mesh
-      if (!mesh.isMesh) return
-      // Remember the material from the file; the toon version is chosen from it and the look below.
-      mesh.userData.source = mesh.material
-      mesh.material = toToon(mesh.material as THREE.Material, look)
-      // Her real shadow, so the walk and the swing of the cloak show on the floor too.
-      mesh.castShadow = true
-      // Clicks use the invisible hit cylinder in Player/Remotes; skinned raycasts are expensive.
-      mesh.raycast = noRaycast
-      if ((o as THREE.SkinnedMesh).isSkinnedMesh) skinned.push(o as THREE.SkinnedMesh)
-    })
-    // Added after the traversal so the outlines are not visited (and outlined) themselves.
-    for (const body of skinned) {
-      if (NO_OUTLINE.has((body.material as THREE.Material).name)) continue
-      const line = new THREE.SkinnedMesh(body.geometry, outlineMaterial)
-      line.position.copy(body.position)
-      line.quaternion.copy(body.quaternion)
-      line.scale.copy(body.scale)
-      line.bind(body.skeleton, body.bindMatrix)
-      line.raycast = noRaycast
-      body.parent?.add(line)
-    }
+    dressWizard(copy, look)
     return copy
     // The look is applied (and kept up to date) by the effect below; this only needs a first value.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scene])
 
   useEffect(() => {
-    model.traverse((o) => {
-      const source = o.userData.source as THREE.Material | undefined
-      if (source) (o as THREE.Mesh).material = toToon(source, look)
-    })
+    recolorWizard(model, look)
   }, [model, look.robe, look.hair, look.skin])
 
   const { actions } = useAnimations(animations, root)

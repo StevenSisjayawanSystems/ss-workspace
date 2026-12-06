@@ -3,6 +3,7 @@ import { useGame } from '../game'
 import { jukebox, serverNow, useNet } from '../net/net'
 import { Company } from '../ui/Company'
 import { Icon } from '../ui/icons'
+import { usePhone, useSheetPull } from '../ui/sheet'
 
 // Minimal surface of the YouTube IFrame Player API that we use.
 interface YTPlayer {
@@ -87,6 +88,13 @@ export function Jukebox() {
   jukeRef.current = juke
   const current = juke.queue[0]
   const alone = juke.members.length < 2
+  const phone = usePhone()
+  const sheet = phone && open
+  // On a phone the sheet folds back into the mini player once a choice is made.
+  const done = () => {
+    if (phone) setOpen(false)
+  }
+  const { drag, style: pulled } = useSheetPull(sheet, () => setOpen(false))
 
   // Build the player the first time there is something to play.
   const wanted = !!current
@@ -175,8 +183,10 @@ export function Jukebox() {
 
   const add = (e: FormEvent) => {
     e.preventDefault()
-    if (url.trim()) jukebox.add(url.trim())
+    if (!url.trim()) return
+    jukebox.add(url.trim())
     setUrl('')
+    done()
   }
 
   const tuneIn = () => {
@@ -186,9 +196,19 @@ export function Jukebox() {
   }
 
   // Hidden rather than unmounted while offline, so the embedded player survives a reconnect.
+  // The scrim sits beside the jukebox, never around it, so the player's place in the page never changes.
   return (
-    <div className={`jukebox ${open ? 'open' : ''}`} hidden={!online}>
-      <div className="juke-head">
+    <>
+    {sheet && online && <div className="sheet-scrim" onClick={() => setOpen(false)} />}
+    <div
+      className={`jukebox ${open ? 'open' : ''} ${phone ? 'phone' : ''} ${sheet ? 'phone-sheet' : ''}`}
+      hidden={!online}
+      role={sheet ? 'dialog' : undefined}
+      aria-label={sheet ? 'Jukebox' : undefined}
+      style={pulled}
+    >
+      <div className="sheet-grab" aria-hidden="true" {...drag} />
+      <div className="juke-head" {...drag}>
         <button
           className="icon-btn on"
           aria-expanded={open}
@@ -199,27 +219,33 @@ export function Jukebox() {
         >
           <Icon.note />
         </button>
-        <div className="juke-now">
-          <div className="juke-title">{current ? current.title : 'Nothing playing'}</div>
+        <div
+          className="juke-now"
+          role={phone && !open ? 'button' : undefined}
+          tabIndex={phone && !open ? 0 : undefined}
+          onClick={phone && !open ? () => setOpen(true) : undefined}
+          onKeyDown={phone && !open ? (e) => (e.key === 'Enter' || e.key === ' ') && setOpen(true) : undefined}
+        >
+          <div className="juke-title">{current ? current.title : phone && !open ? 'Music' : 'Nothing playing'}</div>
           <div className="juke-sub">
             {current ? `${clock(elapsed)}${current.duration ? ` / ${clock(current.duration)}` : ''} · added by ${current.addedBy}` : stations.length ? 'Play your own, or tune in to someone' : 'Add a YouTube link to play your own'}
           </div>
         </div>
-        <button className={`icon-btn ${muted ? 'danger' : ''}`} aria-label={muted ? 'Unmute' : 'Mute'} title={muted ? 'Unmute' : 'Mute'} onClick={() => setMuted(!muted)}>
+        <button className={`icon-btn juke-mute ${muted ? 'danger' : ''}`} aria-label={muted ? 'Unmute' : 'Mute'} title={muted ? 'Unmute' : 'Mute'} onClick={() => setMuted(!muted)}>
           {muted ? <Icon.volumeOff /> : <Icon.volume />}
         </button>
         {current && (
           <>
-            <button className="icon-btn" aria-label={juke.paused ? 'Play' : 'Pause'} title={juke.paused ? 'Play' : 'Pause'} onClick={() => (juke.paused ? jukebox.play() : jukebox.pause())}>
+            <button className="icon-btn juke-play" aria-label={juke.paused ? 'Play' : 'Pause'} title={juke.paused ? 'Play' : 'Pause'} onClick={() => (juke.paused ? jukebox.play() : jukebox.pause())}>
               {juke.paused ? <Icon.play /> : <Icon.pause />}
             </button>
-            <button className="icon-btn" aria-label="Skip" title="Skip" onClick={() => jukebox.skip()}>
+            <button className="icon-btn juke-skip" aria-label="Skip" title="Skip" onClick={() => jukebox.skip()}>
               <Icon.skip />
             </button>
           </>
         )}
         {juke.id && (
-          <button className="icon-btn danger" aria-label={alone ? 'Stop the music' : 'Stop listening'} title={alone ? 'Stop the music' : 'Stop listening. It carries on for the others'} onClick={() => jukebox.leave()}>
+          <button className="icon-btn danger juke-stop" aria-label={alone ? 'Stop the music' : 'Stop listening'} title={alone ? 'Stop the music' : 'Stop listening. It carries on for the others'} onClick={() => jukebox.leave()}>
             {alone ? <Icon.stop /> : <Icon.leave />}
           </button>
         )}
@@ -244,7 +270,10 @@ export function Jukebox() {
           <div className="juke-picks">
             <span>Tune in</span>
             {stations.map((st) => (
-              <button key={st.id} title={`Listen along with ${st.host}`} onClick={() => jukebox.join(st.id)}>
+              <button key={st.id} title={`Listen along with ${st.host}`} onClick={() => {
+                  jukebox.join(st.id)
+                  done()
+                }}>
                 <Icon.people />
                 <b>
                   {st.host} · {st.queue[0].title}
@@ -259,7 +288,10 @@ export function Jukebox() {
           {PICKS.map((pick) => {
             const queued = juke.queue.some((t) => t.videoId === pick.videoId)
             return (
-              <button key={pick.videoId} disabled={queued} title={queued ? 'Already in the queue' : 'Add to the queue'} onClick={() => jukebox.add(`https://www.youtube.com/watch?v=${pick.videoId}`)}>
+              <button key={pick.videoId} disabled={queued} title={queued ? 'Already in the queue' : 'Add to the queue'} onClick={() => {
+                  jukebox.add(`https://www.youtube.com/watch?v=${pick.videoId}`)
+                  done()
+                }}>
                 <Icon.note />
                 <b>{pick.title}</b>
                 {queued ? <i>Queued</i> : <Icon.plus />}
@@ -287,5 +319,6 @@ export function Jukebox() {
         )}
       </div>
     </div>
+    </>
   )
 }

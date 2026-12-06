@@ -1,0 +1,373 @@
+/* Phone HUD: tasks join the pill column on the left; chat and reactions move to the bottom right,
+   clear of the joystick, and the chat opens as a sheet. Loaded after styles.css so these win. */
+
+.tasks-pill,
+.chat.folded,
+.call-pill {
+  display: none;
+}
+
+@media (max-width: 720px) {
+
+  /* Tasks: one more pill right under the board, built like them. */
+  .tasks-pill {
+    position: absolute;
+    top: calc(max(12px, env(safe-area-inset-top)) + 218px);
+    left: max(12px, env(safe-area-inset-left));
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px 4px 9px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--cream);
+    background: var(--well);
+    border: 1px solid var(--gold-deep);
+    border-radius: 999px;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .tasks-pill svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .tasks-pill i {
+    font-style: normal;
+    font-weight: 800;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Chat, folded: the pill above a row of reactions, bottom right. */
+  body .chat.folded {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    left: auto;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(22px, env(safe-area-inset-bottom));
+    width: auto;
+  }
+
+  .chat-pill {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 16px 0 13px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--cream);
+    background: var(--panel);
+    border: 1px solid var(--gold-deep);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .chat-pill svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .chat-pill i {
+    position: absolute;
+    top: -6px;
+    right: -4px;
+    min-width: 18px;
+    padding: 1px 5px;
+    font: 800 11px var(--ui);
+    font-style: normal;
+    text-align: center;
+    color: var(--teal-ink);
+    background: var(--gold);
+    border-radius: 999px;
+  }
+
+  .chat-emotes {
+    display: flex;
+    gap: 8px;
+  }
+
+  .chat-emotes .icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  /* Chat, open: a sheet like the jukebox's. The shared rule that hides the chat under any sheet
+     must not hide this one. */
+  body:has(.phone-sheet) .chat.chat-sheet.phone-sheet {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    background: var(--panel);
+  }
+
+  .chat.chat-sheet .chat-log {
+    max-height: 46dvh;
+    min-height: 120px;
+  }
+
+  .chat.chat-sheet form {
+    flex-wrap: nowrap;
+  }
+
+  .chat.chat-sheet input {
+    min-width: 0;
+    flex: 1;
+  }
+
+  /* The music pill (or the meditation pill, in the grove) comes last in the column: the tools that are
+     always there stay together and never move, and the one that changes with the room sits at the end.
+     Same selectors as in styles.css, so loading after it is enough to win. */
+  body:not(:has(.call.focus)) .jukebox.phone:not(.open),
+  body:not(:has(.call.focus)) .meditation.mini .meditation-card {
+    top: calc(max(12px, env(safe-area-inset-top)) + 254px);
+  }
+
+  /* The minimap sits above the chat pill and the reactions (22px edge + 40px reactions + 8px + 38px
+     pill + 8px), and higher still while a Stand up pill joins that column. */
+  body .minimap {
+    bottom: calc(max(22px, env(safe-area-inset-bottom)) + 94px);
+  }
+
+  body:has(.stand-pill) .minimap {
+    bottom: calc(max(22px, env(safe-area-inset-bottom)) + 140px);
+  }
+}
+
+/* The narrowest phones: smaller reactions, so the row stays clear of the joystick. */
+@media (max-width: 359px) {
+  .chat-emotes {
+    gap: 6px;
+  }
+
+  .chat-emotes .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* The call as a pill and a card: on phones, and on windows too short for the full panel (see
+   COMPACT_CALL in CallBar.tsx). Doubled classes, to win over the full panel's placement rules. */
+/* Call, folded: one more pill at the end of the left column: Call · how many, your mic, and leave.
+   The rest of the call stays in the page, hidden, so the others can still be heard. */
+body .call.phone-mini.phone-mini {
+  top: calc(max(12px, env(safe-area-inset-top)) + 290px);
+  right: auto;
+  bottom: auto;
+  left: max(12px, env(safe-area-inset-left));
+  max-width: none;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+
+.call.phone-mini> :not(.call-pill) {
+  display: none;
+}
+
+.call.phone-mini .call-pill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 3px 2px 9px;
+  font-size: 13px;
+  background: var(--well);
+  border: 1px solid var(--gold-deep);
+  border-radius: 999px;
+}
+
+.call-pill-open {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px 2px 0;
+  font: inherit;
+  color: var(--cream);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.call-pill-open svg {
+  width: 15px;
+  height: 15px;
+}
+
+.call-pill-open b {
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.call-pill .icon-btn {
+  width: 24px;
+  height: 24px;
+}
+
+.call-pill .icon-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* Call, open: a card like the meditation player's, at the foot of the screen so your seated
+   character stays in view. The joystick and chat step aside until it is folded again. */
+body .call.phone-card.phone-card {
+  top: auto;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: max(12px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  padding: 14px 14px 14px;
+  text-align: center;
+  transform: none;
+  animation: call-rise 0.24s ease-out;
+}
+
+.call.phone-card .call-stage {
+  order: 1;
+}
+
+.call.phone-card .call-title {
+  order: 2;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  margin-top: 12px;
+}
+
+.call.phone-card .call-title b {
+  font: 700 14px var(--display);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.call.phone-card .call-title span {
+  color: var(--gold);
+}
+
+.call.phone-card .call-error {
+  order: 3;
+  margin-top: 4px;
+}
+
+.call.phone-card .call-more {
+  order: 4;
+}
+
+.call.phone-card .call-actions {
+  order: 5;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.call.phone-card .call-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  max-height: 34dvh;
+  overflow-y: auto;
+}
+
+.call.phone-card .call-tiles[data-count='1'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.call.phone-card .call-tile,
+.call.phone-card .call-tile.video {
+  width: auto;
+  height: auto;
+  aspect-ratio: 16 / 10;
+}
+
+.call.phone-card .call-tiles[data-count='1'] .call-tile {
+  aspect-ratio: 16 / 6;
+}
+
+.call.phone-card .icon-btn.primary {
+  width: 46px;
+  height: 46px;
+}
+
+.call-more {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(156, 122, 53, 0.35);
+}
+
+.call-dots {
+  font: 800 14px var(--ui);
+  letter-spacing: 1px;
+  line-height: 1;
+}
+
+/* The mic, when the browser has blocked it: grey with a red dot, so the only red button is leave. */
+.call .icon-btn.alert {
+  position: relative;
+}
+
+.call .icon-btn.alert::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 9px;
+  height: 9px;
+  background: var(--red);
+  border: 1px solid var(--well);
+  border-radius: 50%;
+}
+
+body:has(.call.phone-card) .joystick,
+body:has(.call.phone-card) .chat.folded {
+  visibility: hidden;
+}
+
+@keyframes call-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+/* Above phone widths the left column runs down into the chat on short windows, so the pill stands at
+   the top right instead, 10px under the jukebox. */
+@media (min-width: 721px) {
+  body .call.phone-mini.phone-mini {
+    top: calc(max(12px, env(safe-area-inset-top)) + 136px);
+    right: max(12px, env(safe-area-inset-right));
+    left: auto;
+  }
+
+  /* The card is no wider than on a phone, centred at the bottom. */
+  body .call.phone-card.phone-card {
+    right: auto;
+    left: calc(50% - min(220px, 50vw - 12px));
+    width: min(440px, calc(100vw - 24px));
+  }
+}
+
+@media (min-width: 1101px) {
+  body .call.phone-mini.phone-mini {
+    top: calc(max(16px, env(safe-area-inset-top)) + 62px);
+    right: max(16px, env(safe-area-inset-right));
+  }
+}
+
+/* Touch screens push the jukebox down to 76px. */
+@media (min-width: 1101px) and (pointer: coarse) {
+  body .call.phone-mini.phone-mini {
+    top: calc(max(16px, env(safe-area-inset-top)) + 138px);
+  }
+}

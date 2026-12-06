@@ -5,6 +5,7 @@ import { useVoice } from '../voice/voice'
 import { Icon } from './icons'
 import { Rich, useMentions } from './Mention'
 import { Quests } from './Quests'
+import { usePhone, useSheetPull } from './sheet'
 
 const EMOTE_ICONS: [Emote, () => React.JSX.Element, string][] = [
   ['wave', Icon.wave, 'Wave'],
@@ -35,6 +36,14 @@ export function Chat({ docked = false }: { docked?: boolean }) {
   const log = useRef<HTMLDivElement>(null)
   const mentions = useMentions(input, text, setText)
   const active = online && docked === focus
+  // On a phone the chat folds down to a pill and the reactions, bottom right (the joystick has the left);
+  // the pill opens the whole conversation as a sheet from the bottom.
+  const phone = usePhone()
+  const [open, setOpen] = useState(false)
+  const sheet = phone && !docked && open
+  const folded = phone && !docked && !open
+  const { drag, style: pulled } = useSheetPull(sheet, () => setOpen(false))
+  const waiting = Object.values(unread).reduce((n, k) => n + k, 0)
 
   const lines = chat.filter((m) => talkOf(m, me) === talk).slice(-200)
   const cast = everyone()
@@ -43,7 +52,7 @@ export function Chat({ docked = false }: { docked?: boolean }) {
 
   useEffect(() => {
     log.current?.scrollTo({ top: log.current.scrollHeight })
-  }, [chat, active, talk, tall])
+  }, [chat, active, talk, tall, sheet])
 
   // Enter jumps into the chat box from anywhere; Escape hands the keyboard back to movement.
   useEffect(() => {
@@ -53,12 +62,13 @@ export function Chat({ docked = false }: { docked?: boolean }) {
       const busy = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLButtonElement || (e.target instanceof HTMLElement && e.target.isContentEditable)
       if (e.key === 'Enter' && !busy) {
         e.preventDefault()
-        input.current?.focus()
+        if (folded) setOpen(true)
+        else input.current?.focus()
       }
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [active])
+  }, [active, folded])
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -75,10 +85,30 @@ export function Chat({ docked = false }: { docked?: boolean }) {
   }
 
   if (!active) return null
+  if (folded)
+    return (
+      <div className="chat folded">
+        <button className="chat-pill" aria-label={waiting ? `Open chat, ${waiting} unread` : 'Open chat'} title="Open chat" onClick={() => setOpen(true)}>
+          <Icon.message />
+          <span>Chat</span>
+          {waiting > 0 && <i>{waiting}</i>}
+        </button>
+        <div className="chat-emotes">
+          {EMOTE_ICONS.map(([k, Glyph, label]) => (
+            <button key={k} type="button" className="icon-btn" aria-label={label} title={label} onClick={() => sendEmote(k)}>
+              <Glyph />
+            </button>
+          ))}
+        </div>
+      </div>
+    )
   return (
-    <div className={`chat ${docked ? 'docked' : ''} ${tall ? 'tall' : ''}`}>
-      {/* The quest tracker rides on top of the chat, so the two never fight for the same corner. */}
-      {!docked && <Quests />}
+    <>
+    {sheet && <div className="sheet-scrim" onClick={() => setOpen(false)} />}
+    <div className={`chat ${docked ? 'docked' : ''} ${tall ? 'tall' : ''} ${sheet ? 'chat-sheet phone-sheet' : ''}`} style={sheet ? pulled : undefined} role={sheet ? 'dialog' : undefined} aria-label={sheet ? 'Chat' : undefined}>
+      {sheet && <div className="sheet-grab" aria-hidden="true" {...drag} />}
+      {/* The quest tracker rides on top of the chat, so the two never fight for the same corner. On a phone it is a pill instead. */}
+      {!docked && !phone && <Quests />}
       <div className="chat-tabs">
         <button className={talk === '' ? 'on' : ''} onClick={() => turnTo('')}>
           Room
@@ -96,7 +126,7 @@ export function Chat({ docked = false }: { docked?: boolean }) {
         <button className={`chat-tool ${choosing ? 'on' : ''}`} aria-label="Message someone" title="Message someone" onClick={() => setChoosing(!choosing)}>
           <Icon.people />
         </button>
-        {!docked && (
+        {!docked && !sheet && (
           <button className="chat-tool" aria-label={tall ? 'Shrink chat' : 'Expand chat'} title={tall ? 'Shrink chat' : 'Expand chat'} onClick={() => setTall(!tall)}>
             {tall ? <Icon.shrink /> : <Icon.expand />}
           </button>
@@ -166,5 +196,6 @@ export function Chat({ docked = false }: { docked?: boolean }) {
         )}
       </form>
     </div>
+    </>
   )
 }
