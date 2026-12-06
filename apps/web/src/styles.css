@@ -734,6 +734,27 @@ input {
   border-radius: 50%;
 }
 
+/* A wizard portrait in place of the initial: the same round frame, the picture filling it. */
+.call-initial.face {
+  /* Sized by the tile rather than fixed, so it fills a big tile as well as a small one; nudged up to
+     sit clear of the name strip along the bottom. */
+  top: calc(50% - 9px);
+  width: auto;
+  height: 66%;
+  max-height: 180px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #1b2a3f;
+  box-shadow: 0 0 0 1px var(--gold-deep);
+}
+
+.call-initial.face .portrait {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  box-shadow: none;
+}
+
 .call-name {
   position: absolute;
   left: 0;
@@ -845,6 +866,12 @@ input {
   width: 96px;
   height: 96px;
   font-size: 44px;
+}
+
+.call.focus .call-initial.face {
+  top: calc(50% - 9px);
+  width: auto;
+  height: 66%;
 }
 
 .call.focus .call-name {
@@ -6183,9 +6210,12 @@ body .jukebox[hidden] {
     pointer-events: none;
   }
 
-  /* The timer's close button sits below the handle. */
+  /* The timer's close button sits below the handle, and above it in the stacking order: the handle is
+     sticky with a solid background, so once the sheet scrolls even a little it would slide over the
+     button and cut off its top. */
   .pomo.phone-sheet .pomo-close {
     top: 28px;
+    z-index: 2;
   }
 
   .roster.phone-sheet .roster-head:first-of-type {

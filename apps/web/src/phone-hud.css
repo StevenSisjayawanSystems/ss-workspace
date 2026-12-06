@@ -2,7 +2,8 @@
    clear of the joystick, and the chat opens as a sheet. Loaded after styles.css so these win. */
 
 .tasks-pill,
-.chat.folded {
+.chat.folded,
+.call-pill {
   display: none;
 }
 
@@ -125,5 +126,194 @@
   body:not(:has(.call.focus)) .jukebox.phone:not(.open),
   body:not(:has(.call.focus)) .meditation.mini .meditation-card {
     top: calc(max(12px, env(safe-area-inset-top)) + 254px);
+  }
+
+  /* Call, folded: one more pill at the end of the left column: Call · how many, your mic, and leave.
+     The rest of the call stays in the page, hidden, so the others can still be heard. */
+  body .call.phone-mini {
+    top: calc(max(12px, env(safe-area-inset-top)) + 290px);
+    right: auto;
+    bottom: auto;
+    left: max(12px, env(safe-area-inset-left));
+    max-width: none;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .call.phone-mini> :not(.call-pill) {
+    display: none;
+  }
+
+  .call.phone-mini .call-pill {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 3px 2px 9px;
+    font-size: 13px;
+    background: var(--well);
+    border: 1px solid var(--gold-deep);
+    border-radius: 999px;
+  }
+
+  .call-pill-open {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 4px 2px 0;
+    font: inherit;
+    color: var(--cream);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .call-pill-open svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .call-pill-open b {
+    font-weight: 800;
+    color: var(--gold);
+  }
+
+  .call-pill .icon-btn {
+    width: 24px;
+    height: 24px;
+  }
+
+  .call-pill .icon-btn svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  /* Call, open: a card like the meditation player's, at the foot of the screen so your seated
+     character stays in view. The joystick and chat step aside until it is folded again. */
+  body .call.phone-card {
+    top: auto;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: max(12px, env(safe-area-inset-left));
+    display: flex;
+    flex-direction: column;
+    max-width: none;
+    padding: 14px 14px 14px;
+    text-align: center;
+    transform: none;
+    animation: call-rise 0.24s ease-out;
+  }
+
+  .call.phone-card .call-stage {
+    order: 1;
+  }
+
+  .call.phone-card .call-title {
+    order: 2;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    margin-top: 12px;
+  }
+
+  .call.phone-card .call-title b {
+    font: 700 14px var(--display);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .call.phone-card .call-title span {
+    font-size: 12px;
+    color: var(--gold);
+  }
+
+  .call.phone-card .call-error {
+    order: 3;
+    margin-top: 4px;
+  }
+
+  .call.phone-card .call-more {
+    order: 4;
+  }
+
+  .call.phone-card .call-actions {
+    order: 5;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .call.phone-card .call-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    max-height: 34dvh;
+    overflow-y: auto;
+  }
+
+  .call.phone-card .call-tiles[data-count='1'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .call.phone-card .call-tile,
+  .call.phone-card .call-tile.video {
+    width: auto;
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+
+  .call.phone-card .call-tiles[data-count='1'] .call-tile {
+    aspect-ratio: 16 / 6;
+  }
+
+  .call.phone-card .icon-btn.primary {
+    width: 46px;
+    height: 46px;
+  }
+
+  .call-more {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(156, 122, 53, 0.35);
+  }
+
+  .call-dots {
+    font: 800 14px var(--ui);
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+
+  /* The mic, when the browser has blocked it: grey with a red dot, so the only red button is leave. */
+  .call .icon-btn.alert {
+    position: relative;
+  }
+
+  .call .icon-btn.alert::after {
+    content: '';
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    width: 9px;
+    height: 9px;
+    background: var(--red);
+    border: 1px solid var(--well);
+    border-radius: 50%;
+  }
+
+  body:has(.call.phone-card) .joystick,
+  body:has(.call.phone-card) .chat.folded {
+    visibility: hidden;
+  }
+
+  @keyframes call-rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
   }
 }
