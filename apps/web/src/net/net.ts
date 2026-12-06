@@ -4,7 +4,7 @@ import { QUIET_ZONES, SEATS, isBoard, roomById, seatById, standSpot, type BoardI
 import { accessToken } from '../account'
 import { inReach, player, saveStatus, useGame, walkToSeat, type Profile } from '../game'
 import { DEFAULT_LOOK, type AvatarLook } from '../look'
-import { alarmBell, bell, knockSound, pat, ping, ringtone } from '../sound'
+import { alarmBell, bell, knockSound, pat, ping, reactionSound, ringtone, roomChime } from '../sound'
 import { announce, carried, receive } from '../stats'
 
 // Other players. `tx/tz/tfacing` are the latest server values; `x/z/facing` are what is drawn and ease towards them.
@@ -743,13 +743,15 @@ export async function connect(profile: Profile, code = ''): Promise<'online' | '
       if (forMe) {
         ping()
         if (t !== talk) announce(m.name, t ? 'sent you a message' : 'mentioned you')
-      }
+      } else if (!m.to && m.from !== me) roomChime()
       // Speech bubbles are for what is said out loud in the room.
       if (!m.to) bubble(m.id, m.text.length > 70 ? `${m.text.slice(0, 68)}…` : m.text, 5000)
     })
     joined.onMessage('emote', (m: { id: string; emote: Emote }) => {
       const emoji = EMOTES[m.emote]
       if (emoji) emote(m.id, emoji)
+      // Heard only from someone in the same room as you, and never your own.
+      if (emoji && m.id !== useNet.getState().selfId && remotes.get(m.id)?.zone === useGame.getState().zone) reactionSound(m.emote)
     })
     joined.onLeave(() => disconnected(profile))
     joined.onError(() => { })
