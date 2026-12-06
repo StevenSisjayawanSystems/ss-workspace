@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { BOOKABLE_ZONES, GRID_H, GRID_W, QUIET_ZONES, ROOMS, roomById } from '@guildhouse/shared'
+import { BOOKABLE_ZONES, DOORS, GRID_H, GRID_W, QUIET_ZONES, ROOMS, roomById, zoneAt } from '@guildhouse/shared'
 import { player, useGame } from '../game'
 import { remotes, useNet } from '../net/net'
 import { clockText, localHour, skyAt } from '../time'
@@ -14,6 +14,17 @@ import { Ring } from './Ring'
 import { Roster } from './Roster'
 import { usePhone } from './sheet'
 
+// Doorways as small brass tabs between the rooms: wide across a wall between rooms above and below,
+// tall across a wall between rooms side by side.
+const DOOR_TABS = DOORS.map((d) => {
+  const sideways = !!zoneAt(d.x - 1, d.z) && !!zoneAt(d.x + 1, d.z)
+  const w = sideways ? 0.75 : 1.2
+  const h = sideways ? 1.2 : 0.75
+  return { key: `${d.x},${d.z}`, x: d.x - w / 2, y: d.z - h / 2, w, h }
+})
+
+// The map in the corner: the guildhouse as tiles in a gilded frame (public/ui/minimap-frame.png). Indoor rooms are parchment,
+// gardens are moss, the room you are in is outlined in gold, and you are the cream ring.
 function MiniMap() {
   const dot = useRef<SVGCircleElement>(null)
   const zone = useGame((s) => s.zone)
@@ -37,7 +48,8 @@ function MiniMap() {
     return () => cancelAnimationFrame(raf)
   }, [])
   return (
-    <svg className="minimap" viewBox={`-0.5 -0.5 ${GRID_W} ${GRID_H}`} aria-label="Office map">
+    <div className="minimap">
+    <svg className="minimap-map" viewBox={`-0.5 -0.5 ${GRID_W} ${GRID_H}`} aria-label="Office map">
       {ROOMS.map((r) => (
         <rect
           key={r.id}
@@ -46,11 +58,14 @@ function MiniMap() {
           y={r.z0 - 0.5}
           width={r.x1 - r.x0 + 1}
           height={r.z1 - r.z0 + 1}
-          rx={0.6}
+          rx={0.7}
           onClick={() => walkTo((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2)}
         >
           <title>{r.name}</title>
         </rect>
+      ))}
+      {DOOR_TABS.map((d) => (
+        <rect key={d.key} className="door" x={d.x} y={d.y} width={d.w} height={d.h} rx={0.12} />
       ))}
       {ids.map((id) => (
         <circle
@@ -63,8 +78,9 @@ function MiniMap() {
           }}
         />
       ))}
-      <circle ref={dot} r={0.8} className="me" />
+      <circle ref={dot} r={1} className="me" />
     </svg>
+    </div>
   )
 }
 

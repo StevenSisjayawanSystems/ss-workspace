@@ -164,42 +164,101 @@ input {
   position: absolute;
   right: max(16px, env(safe-area-inset-right));
   bottom: max(16px, env(safe-area-inset-bottom));
-  width: min(210px, 40vw);
-  padding: 7px;
+  width: min(240px, 44vw);
+  /* The frame picture's own shape, so its scrolls are never squashed. */
+  aspect-ratio: 480 / 502;
+  padding: 0;
   pointer-events: auto;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
 }
 
-.minimap rect {
-  fill: #223650;
-  stroke: var(--gold-deep);
-  stroke-width: 0.2;
-  cursor: pointer;
-  transition: fill 0.2s;
-}
-
-.minimap rect.outdoor {
-  fill: #34573d;
-}
-
-.minimap rect:hover {
-  fill: #2f4a6c;
-}
-
-.minimap rect.here {
-  fill: var(--gold);
-}
-
-.minimap .me {
-  fill: var(--red);
-  stroke: #fff;
-  stroke-width: 0.3;
+/* The board, filling the frame up to its rails: the same navy as the other panels. */
+.minimap::before {
+  content: '';
+  position: absolute;
+  inset: 6.2% 2.3% 5.8% 2.3%;
+  background: #0e1726;
+  box-shadow: inset 0 0 0 1px var(--teal-ink), inset 0 0 12px rgba(0, 0, 0, 0.45);
   pointer-events: none;
 }
 
+/* The gilded frame itself, laid over the board and the map so its scrolls sit on top. */
+.minimap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/ui/minimap-frame.png') center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+/* The map inside the frame, clear of its corner scrolls and the crests on the top and bottom rails.
+   Placed by percentages of the frame (padding would be measured against the whole screen instead). */
+.minimap-map {
+  position: absolute;
+  top: 10.5%;
+  left: 7.5%;
+  display: block;
+  width: 85%;
+  height: 79.5%;
+}
+
+.minimap rect {
+  fill: #a8814f;
+  stroke: #d8b25e;
+  stroke-width: 0.14;
+  cursor: pointer;
+  transition: fill 0.2s, filter 0.2s;
+}
+
+.minimap rect.outdoor {
+  fill: #6f7a3a;
+}
+
+.minimap rect:hover {
+  fill: #bf9763;
+}
+
+.minimap rect.outdoor:hover {
+  fill: #818d47;
+}
+
+/* The room you are in: a shade lighter, picked out in gold with a faint glow. Quiet enough that the
+   frame and the game stay the brighter things on screen. */
+.minimap rect.here {
+  fill: #c7a06a;
+  stroke: var(--gold);
+  stroke-width: 0.32;
+  filter: drop-shadow(0 0 0.8px rgba(216, 178, 94, 0.7));
+}
+
+.minimap rect.outdoor.here {
+  fill: #87934b;
+}
+
+.minimap rect.door {
+  fill: #c9a46a;
+  stroke: #3a2716;
+  stroke-width: 0.14;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* You: a cream ring round a navy core, which stands out on parchment and moss alike. */
+.minimap .me {
+  fill: #0e1726;
+  stroke: var(--cream);
+  stroke-width: 0.4;
+  filter: drop-shadow(0 0 0.6px rgba(5, 9, 15, 0.9));
+  pointer-events: none;
+}
+
+/* Everyone else: small teal dots, so they never read as you. */
 .minimap .them {
-  fill: #7fd6ff;
-  stroke: #fff;
-  stroke-width: 0.25;
+  fill: #6fb8ad;
+  stroke: var(--teal-ink);
+  stroke-width: 0.2;
   pointer-events: none;
 }
 
@@ -1717,7 +1776,7 @@ body:has(.call.focus) .jukebox:not(.open) .juke-video {
 
 /* Responsive lower HUD: avoid collisions with chat, task tracker and hints. */
 .minimap {
-  width: clamp(110px, 15vw, 210px);
+  width: clamp(130px, 17vw, 240px);
 }
 
 /* The centered movement instructions compete with the chat and map in narrower windows. */
@@ -1731,7 +1790,7 @@ body:has(.call.focus) .jukebox:not(.open) .juke-video {
   .minimap {
     right: max(12px, env(safe-area-inset-right));
     bottom: calc(max(12px, env(safe-area-inset-bottom)) + 83px);
-    width: clamp(110px, 20vw, 140px);
+    width: clamp(130px, 24vw, 165px);
   }
 }
 
