@@ -1,0 +1,125 @@
+/* Phone HUD: tasks join the pill column on the left; chat and reactions move to the bottom right,
+   clear of the joystick, and the chat opens as a sheet. Loaded after styles.css so these win. */
+
+.tasks-pill,
+.chat.folded {
+  display: none;
+}
+
+@media (max-width: 720px) {
+
+  /* Tasks: one more pill under the board (and under the music or meditation pill), built like them. */
+  .tasks-pill {
+    position: absolute;
+    top: calc(max(12px, env(safe-area-inset-top)) + 254px);
+    left: max(12px, env(safe-area-inset-left));
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px 4px 9px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--cream);
+    background: var(--well);
+    border: 1px solid var(--gold-deep);
+    border-radius: 999px;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .tasks-pill svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .tasks-pill i {
+    font-style: normal;
+    font-weight: 800;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  body:has(.phone-sheet) .tasks-pill {
+    visibility: hidden;
+  }
+
+  /* Chat, folded: the pill above a row of reactions, bottom right. */
+  body .chat.folded {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    left: auto;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(22px, env(safe-area-inset-bottom));
+    width: auto;
+  }
+
+  .chat-pill {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 16px 0 13px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--cream);
+    background: var(--panel);
+    border: 1px solid var(--gold-deep);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .chat-pill svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .chat-pill i {
+    position: absolute;
+    top: -6px;
+    right: -4px;
+    min-width: 18px;
+    padding: 1px 5px;
+    font: 800 11px var(--ui);
+    font-style: normal;
+    text-align: center;
+    color: var(--teal-ink);
+    background: var(--gold);
+    border-radius: 999px;
+  }
+
+  .chat-emotes {
+    display: flex;
+    gap: 8px;
+  }
+
+  .chat-emotes .icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  /* Chat, open: a sheet like the jukebox's. The shared rule that hides the chat under any sheet
+     must not hide this one. */
+  body:has(.phone-sheet) .chat.chat-sheet.phone-sheet {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    background: var(--panel);
+  }
+
+  .chat.chat-sheet .chat-log {
+    max-height: 46dvh;
+    min-height: 120px;
+  }
+
+  .chat.chat-sheet form {
+    flex-wrap: nowrap;
+  }
+
+  .chat.chat-sheet input {
+    min-width: 0;
+    flex: 1;
+  }
+}

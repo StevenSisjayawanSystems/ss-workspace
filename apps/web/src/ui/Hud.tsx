@@ -4,7 +4,7 @@ import { player, useGame } from '../game'
 import { remotes, useNet } from '../net/net'
 import { clockText, localHour, skyAt } from '../time'
 import { useStats } from '../stats'
-import { useTaskView } from '../tasksView'
+import { activeList, useTaskView } from '../tasksView'
 import { Invites } from './Company'
 import { Icon } from './icons'
 import { Knock } from './Knock'
@@ -12,6 +12,7 @@ import { Alarm, Pomodoro } from './Pomodoro'
 import { Profile } from './Profile'
 import { Ring } from './Ring'
 import { Roster } from './Roster'
+import { usePhone } from './sheet'
 
 function MiniMap() {
   const dot = useRef<SVGCircleElement>(null)
@@ -99,6 +100,27 @@ function NotesPill() {
   )
 }
 
+// On a phone your tasks are one more pill in the left column, under the board; it opens the full list.
+// (On wider screens the quest tracker rides above the chat instead.)
+function TasksPill() {
+  const phone = usePhone()
+  const online = useNet((s) => s.status === 'online')
+  const lists = useNet((s) => s.tasks.lists)
+  const active = useTaskView((s) => s.active)
+  const list = activeList(lists, active)
+  if (!phone || !online || !list) return null
+  const done = list.tasks.filter((t) => t.done).length
+  return (
+    <button className="tasks-pill" title="Open your tasks" onClick={() => useGame.setState({ tasksOpen: true })}>
+      <Icon.tasks />
+      <span>Tasks</span>
+      <i>
+        {done}/{list.tasks.length}
+      </i>
+    </button>
+  )
+}
+
 export function Hud() {
   const zone = useGame((s) => s.zone)
   const room = roomById(zone)
@@ -155,6 +177,7 @@ export function Hud() {
       <Knock />
       <Profile />
       <NotesPill />
+      <TasksPill />
       <MiniMap />
       <div className="hint">{touch ? 'Tap to walk · pinch to zoom' : 'Click to walk · WASD to move · scroll to zoom'}</div>
     </div>
