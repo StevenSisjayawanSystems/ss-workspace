@@ -87,14 +87,14 @@ export function CallBar() {
   const seat = seatById(seatId ?? '')
   if (!seat) return null
   const room = roomById(seat.zone).name
+  // A quiet room has no call, only a way back up. The room's name is already on the banner. In the
+  // grove the meditation player carries this button itself, next to its play and pause.
   if (QUIET_ZONES.includes(seat.zone))
-    return (
-      <div className="call quiet">
-        <div className="call-title">{room} · quiet room</div>
-        <Btn label="Stand up" onClick={standUp}>
-          <Icon.leave />
-        </Btn>
-      </div>
+    return seat.zone === 'meditation' ? null : (
+      <button className="stand-pill" onClick={standUp}>
+        <Icon.up />
+        <span>Stand up</span>
+      </button>
     )
   if (!inCall) return null
   const micLive = mic && !micError

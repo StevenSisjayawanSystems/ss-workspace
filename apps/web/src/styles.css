@@ -1871,6 +1871,11 @@ body:has(.call.focus) .jukebox:not(.open) .juke-tune {
   animation: meditation-rise 0.35s cubic-bezier(0.2, 1.2, 0.4, 1);
 }
 
+/* Opening the player moves focus onto the card; that is not a keyboard focus, so no ring. */
+.meditation.focus .meditation-card:focus {
+  outline: none;
+}
+
 .meditation.focus .meditation-ring,
 .meditation.focus .meditation-video {
   width: 100%;
@@ -6365,5 +6370,114 @@ body .jukebox[hidden] {
   body .jukebox.phone:not(.open),
   .sheet-scrim {
     animation: none;
+  }
+}
+
+/* Quiet rooms: seated, all there is to do is stand up again, so it is one small pill at the bottom
+   centre rather than a call panel. (The grove's meditation player carries its own Stand up.) */
+.stand-pill {
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 15px 0 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cream);
+  background: var(--panel);
+  border: 1px solid var(--gold-deep);
+  border-radius: 999px;
+  box-shadow: none;
+  cursor: pointer;
+  animation: stand-in 0.3s ease-out;
+}
+
+.stand-pill:hover,
+.meditation-stand:hover {
+  border-color: var(--gold);
+}
+
+.stand-pill svg,
+.meditation-stand svg {
+  width: 15px;
+  height: 15px;
+  color: var(--gold);
+}
+
+@keyframes stand-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+}
+
+/* In the meditation player: a labelled button beside play and pause. */
+.meditation-stand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px 0 11px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cream);
+  background: var(--well);
+  border: 1px solid var(--gold-deep);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* In the small pill there is only room for the mark: a round button like play and pause. */
+.meditation.mini .meditation-stand {
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+}
+
+.meditation.mini .meditation-stand span {
+  display: none;
+}
+
+.meditation.mini .meditation-stand svg {
+  width: 12px;
+  height: 12px;
+}
+
+.meditation.mini .meditation-controls {
+  gap: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stand-pill {
+    animation: none;
+  }
+}
+
+/* Phones: the bottom centre belongs to the joystick and the chat column, so Stand up joins the chat
+   column at the bottom right, on top of the chat pill (38px pill + 8px + 40px reactions + 22px edge). */
+@media (max-width: 720px) {
+  .stand-pill {
+    left: auto;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(max(22px, env(safe-area-inset-bottom)) + 94px);
+    transform: none;
+    height: 38px;
+    padding: 0 16px 0 13px;
+    font-size: 14px;
+    animation-name: stand-in-side;
+  }
+}
+
+@keyframes stand-in-side {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
   }
 }

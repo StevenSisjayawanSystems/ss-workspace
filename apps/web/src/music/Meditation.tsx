@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
 import { seatById } from '@guildhouse/shared'
 import { useGame } from '../game'
+import { standUp } from '../net/net'
 import { Icon } from '../ui/icons'
 import { loadApi } from './Jukebox'
 
@@ -203,6 +204,13 @@ export function Meditation() {
                 {idle ? <Icon.play /> : <Icon.pause />}
               </button>
             </>
+          )}
+          {/* Standing up pauses the guide; it sits here so sitting, pausing and standing are all in one place. */}
+          {seated && (
+            <button className="meditation-stand" aria-label="Stand up" title="Stand up · pauses the meditation" onClick={stop(standUp)}>
+              <Icon.up />
+              <span>Stand up</span>
+            </button>
           )}
           <button className="icon-btn meditation-shrink" aria-label="Minimize" title="Minimize" onClick={stop(() => setFocus(false))}>
             <Icon.shrink />

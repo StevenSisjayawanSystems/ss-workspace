@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { BOOKABLE_ZONES, GRID_H, GRID_W, ROOMS, roomById } from '@guildhouse/shared'
+import { BOOKABLE_ZONES, GRID_H, GRID_W, QUIET_ZONES, ROOMS, roomById } from '@guildhouse/shared'
 import { player, useGame } from '../game'
 import { remotes, useNet } from '../net/net'
 import { clockText, localHour, skyAt } from '../time'
@@ -146,7 +146,7 @@ export function Hud() {
       ) : (
         <div className="banner" key={zone}>
           <div className="banner-name">{room.name}</div>
-          <div className="banner-blurb">{room.blurb}</div>
+          <div className="banner-blurb">{QUIET_ZONES.includes(zone) && !/quiet/i.test(room.blurb) ? `${room.blurb} · Quiet room` : room.blurb}</div>
         </div>
       )}
       <button
