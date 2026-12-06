@@ -152,7 +152,7 @@ export function Hud() {
     <div className="hud">
       {BOOKABLE_ZONES.includes(zone) ? (
         // In a meeting room the banner doubles as the way to its schedule.
-        <button className="banner clickable" key={zone} title="Open this room's schedule" onClick={() => useGame.setState({ scheduleOf: zone })}>
+        <button className="banner framed clickable" key={zone} title="Open this room's schedule" onClick={() => useGame.setState({ scheduleOf: zone })}>
           <div className="banner-name">{room.name}</div>
           <div className="banner-blurb">
             <Icon.calendar />
@@ -160,7 +160,7 @@ export function Hud() {
           </div>
         </button>
       ) : (
-        <div className="banner" key={zone}>
+        <div className="banner framed" key={zone}>
           <div className="banner-name">{room.name}</div>
           <div className="banner-blurb">{QUIET_ZONES.includes(zone) && !/quiet/i.test(room.blurb) ? `${room.blurb} · Quiet room` : room.blurb}</div>
         </div>

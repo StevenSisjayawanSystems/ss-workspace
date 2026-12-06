@@ -10,7 +10,7 @@ import { DRACO_PATH, WIZARD_URL, dressWizard, recolorWizard } from '../scene/Wiz
 // can change without drawing her again.
 
 // Raise when the camera, lighting or model changes, so every portrait is taken again.
-export const PORTRAIT_VERSION = 'v3'
+export const PORTRAIT_VERSION = 'v4'
 export const PORTRAIT_SIZE = 256
 
 // Where a look's portrait is kept. Everyone with the same look shares one picture.
@@ -23,6 +23,9 @@ export function portraitKey(look: AvatarLook): string {
 const LOOK_AT_ABOVE_NECK = 0.83
 const CAMERA_OFFSET = new THREE.Vector3(0, 0.4, 6.98)
 const FOV = 24
+// Her bangs sweep to one side, so the face sits a little left of the body's middle; the camera pans
+// this far (model units, about 2px in the picture) so the face itself is centred.
+const FACE_PAN_X = -0.025
 
 interface Stage {
   renderer: THREE.WebGLRenderer
@@ -58,7 +61,7 @@ async function build(): Promise<Stage> {
   scene.add(new THREE.AmbientLight('#ffc98a', 0.2))
 
   const neck = model.getObjectByName('head')?.getWorldPosition(new THREE.Vector3()) ?? new THREE.Vector3(0, 3.8, 0)
-  const target = neck.clone().add(new THREE.Vector3(0, LOOK_AT_ABOVE_NECK, 0))
+  const target = neck.clone().add(new THREE.Vector3(FACE_PAN_X, LOOK_AT_ABOVE_NECK, 0))
   const key = new THREE.DirectionalLight('#fff1d6', 2.2)
   key.position.copy(target).add(new THREE.Vector3(3, 6, 6))
   key.target.position.copy(target)

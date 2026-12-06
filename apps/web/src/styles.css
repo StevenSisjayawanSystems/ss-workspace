@@ -6570,3 +6570,134 @@ body .jukebox[hidden] {
     transform: translateY(6px);
   }
 }
+
+/* Every room's banner sits in the gilded frame (public/ui/room-banner-frame.png), like the minimap.
+   The frame is drawn 3:1, so the banner keeps that shape: at least --w wide, wider for a long name (it
+   then grows taller with it, never squashed). The name sits between the rails, clear of the corner
+   scrolls, on a dark board inside them. A room could have a frame of its own by setting --frame. */
+.banner.framed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  --w: 330px;
+  width: max-content;
+  min-width: var(--w);
+  max-width: calc(100vw - 32px);
+  aspect-ratio: 3 / 1;
+  /* From --w (a % padding would be measured against the screen): the rails sit 20% / 17% of the
+     height in from top and bottom, and the corner scrolls take 9% each side. */
+  padding: calc(var(--w) * 0.064) calc(var(--w) * 0.09) calc(var(--w) * 0.054);
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* The name stays on one line, so the banner keeps the frame's shape. */
+.banner.framed .banner-name {
+  white-space: nowrap;
+}
+
+/* The dark board inside the rails (in place of the diamond studs). */
+.banner.framed::before {
+  top: 18.5%;
+  right: 3.4%;
+  bottom: 16%;
+  left: 3.4%;
+  z-index: -1;
+  width: auto;
+  height: auto;
+  background: var(--panel);
+  border: none;
+  transform: none;
+}
+
+/* The frame itself, over the board. */
+.banner.framed::after {
+  inset: 0;
+  width: auto;
+  height: auto;
+  background: var(--frame, url('/ui/room-banner-frame.png')) center / 100% 100% no-repeat;
+  border: none;
+  transform: none;
+  pointer-events: none;
+}
+
+/* Narrow phones: small enough to clear the status pill below it on the left. */
+@media (max-width: 600px) {
+  .banner.framed {
+    --w: 222px;
+  }
+
+  /* Slightly tighter letters, so the longest names (Council Chamber II) still fit at that size. */
+  .banner.framed .banner-name {
+    letter-spacing: 0.04em;
+  }
+}
+
+/* The framed banner is taller (110px), so above phone widths the meditation pill moves down to sit
+   under it, 10px clear: centred under it on wide screens, on the right below 1100px. A focus call keeps
+   the pill's own place. */
+@media (min-width: 721px) {
+  body:not(:has(.call.focus)) .meditation.mini .meditation-card {
+    top: calc(max(16px, env(safe-area-inset-top)) + 120px);
+  }
+}
+
+@media (min-width: 721px) and (max-width: 1100px) {
+  body:not(:has(.call.focus)) .meditation.mini .meditation-card {
+    top: calc(max(12px, env(safe-area-inset-top)) + 120px);
+  }
+}
+
+/* The call card, when it is not centred at the bottom (touch screens, and windows too narrow for it to
+   sit between the chat and the map), stands on top of the minimap at the bottom right, 10px clear,
+   instead of overlapping it. The map's height follows from its width (the frame is 480 by 502). */
+@media (min-width: 721px) and (pointer: coarse),
+(min-width: 721px) and (max-width: 1000px) {
+  body .call:not(.focus):not(.quiet) {
+    left: auto;
+    right: max(16px, env(safe-area-inset-right));
+    transform: none;
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + clamp(130px, 17vw, 240px) * 502 / 480 + 10px);
+  }
+}
+
+/* Below 768px the map is smaller and sits 83px up from the bottom edge. */
+@media (min-width: 721px) and (max-width: 768px) {
+  body .call:not(.focus):not(.quiet) {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 83px + clamp(130px, 24vw, 165px) * 502 / 480 + 10px);
+  }
+}
+
+/* The small call tile (not focus, not the phone card): the portrait gets the same room around it as in
+   the big tile. It takes 75% of the space above the name strip, centred in it, and the tile is a little
+   taller so the circle does not shrink. (It used to fill 86% and start 4px from the top edge, so it
+   looked top-heavy.) */
+.call:not(.focus):not(.phone-card) .call-tile:not(.video) {
+  height: 88px;
+}
+
+.call:not(.focus):not(.phone-card) .call-initial.face {
+  --strip: 19px;
+  top: calc((100% - var(--strip)) / 2);
+  height: calc((100% - var(--strip)) * 0.75);
+}
+
+/* The small call card lines everything up on one centre line, like its row of buttons: the title, the
+   tiles (centred while they fit; with many people they still scroll from the left) and any message. */
+.call:not(.focus):not(.phone-card) .call-title {
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: 18px;
+  row-gap: 2px;
+}
+
+.call:not(.focus):not(.phone-card) .call-tiles {
+  justify-content: safe center;
+}
+
+.call:not(.focus):not(.phone-card) .call-error {
+  text-align: center;
+}
