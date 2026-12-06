@@ -50,3 +50,16 @@ export async function savedProfile(): Promise<Profile | null> {
   const { data } = await supabase.from('members').select('name, robe, trim, hair, hat, skin').maybeSingle()
   return data?.name ? { name: data.name, look: { ...DEFAULT_LOOK, robe: data.robe, trim: data.trim, hair: data.hair, skin: data.skin ?? DEFAULT_LOOK.skin, hat: data.hat } } : null
 }
+
+// Profile pictures live in the public "portraits" bucket, one file per look (see portrait/render.ts).
+const PORTRAITS = 'portraits'
+export const portraitPublicUrl = (path: string): string | null => supabase?.storage.from(PORTRAITS).getPublicUrl(path).data.publicUrl ?? null
+
+// Shares a picture this browser drew. Only signed-in members may add one, and an existing one is never
+// replaced, so a second upload of the same look is simply turned away.
+export async function uploadPortrait(path: string, picture: Blob): Promise<void> {
+  if (!supabase || picture.type !== 'image/webp') return
+  const { data } = await supabase.auth.getSession()
+  if (!data.session) return
+  await supabase.storage.from(PORTRAITS).upload(path, picture, { contentType: 'image/webp', cacheControl: '31536000', upsert: false })
+}

@@ -2935,6 +2935,16 @@ body:has(.meditation:not([hidden])) .call.quiet {
   height: 96px;
   border-radius: 3px;
   box-shadow: var(--edge);
+  overflow: hidden;
+  /* The plain backdrop behind the photographed wizard. */
+  background: #1b2a3f;
+}
+
+.portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .profile-top {
