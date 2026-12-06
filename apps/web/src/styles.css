@@ -6633,12 +6633,22 @@ body .jukebox[hidden] {
 /* Narrow phones: small enough to clear the status pill below it on the left. */
 @media (max-width: 600px) {
   .banner.framed {
-    --w: 222px;
+    /* As wide as it can be and still end above the status pill: 12px + 240 x 0.3 = 84px. */
+    --w: 240px;
   }
 
-  /* Slightly tighter letters, so the longest names (Council Chamber II) still fit at that size. */
+  /* Smaller type than the plain banner's, so the name has room around it inside the frame, and the
+     longest one (Council Chamber II) still fits. */
   .banner.framed .banner-name {
-    letter-spacing: 0.04em;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    line-height: 1.25;
+  }
+
+  .banner.framed .banner-blurb {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    line-height: 1.3;
   }
 }
 
