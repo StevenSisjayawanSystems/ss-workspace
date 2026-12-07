@@ -11,32 +11,65 @@ export const WIZARD_URL = '/models/characters/wizard.glb'
 export const WIZARD_SCALE = 0.2
 export const WIZARD_HEIGHT = 1.2
 
-// Sitting. The model has no Sit animation, so while seated the code bends her bones on top of Idle:
-// thighs swing forward, knees bend, and she is lifted or lowered so she rests on the seat.
+// Sitting. Seats use the model's SitChair and SitFloor poses (below). If the model lacks them, the code
+// bends her bones on top of Idle instead: thighs swing forward, knees bend, and she is lifted or lowered
+// so she rests on the seat.
 // Heights are in world units. Her hip joint stands at about 0.40; HIP_PAD is the thickness of her
 // thigh under the joint, so the joint rests that far above the seat top.
 const HIP_STAND = 0.4
 const HIP_PAD = 0.06
 interface SitPose {
   top: number // seat top height
+  front: number // how far the seat's front edge is ahead of the seat spot
   thigh: number // forward swing of the thighs, radians
   knee: number // bend at the knee, radians
   forward: number // how far forward she sits, clear of a chair back
 }
 const SIT_POSES: Record<string, SitPose> = {
-  chair: { top: 0.42, thigh: 1.5, knee: 1.4, forward: 0.08 },
-  armchair: { top: 0.49, thigh: 1.45, knee: 1.15, forward: 0.1 },
-  sofa: { top: 0.49, thigh: 1.45, knee: 1.15, forward: 0.1 },
-  bench: { top: 0.44, thigh: 1.5, knee: 1.35, forward: 0.06 },
-  picnic: { top: 0.4, thigh: 1.5, knee: 1.45, forward: 0 },
-  table: { top: 0.4, thigh: 1.5, knee: 1.45, forward: 0 }, // stools
-  roundTable: { top: 0.4, thigh: 1.5, knee: 1.45, forward: 0 }, // stools
-  meditationCircle: { top: 0.165, thigh: 1.45, knee: 0.25, forward: 0 }, // floor cushion, legs out
+  chair: { top: 0.42, front: 0.23, thigh: 1.5, knee: 1.4, forward: 0.08 },
+  armchair: { top: 0.49, front: 0.25, thigh: 1.45, knee: 1.15, forward: 0.1 },
+  sofa: { top: 0.49, front: 0.25, thigh: 1.45, knee: 1.15, forward: 0.1 },
+  bench: { top: 0.44, front: 0.25, thigh: 1.5, knee: 1.35, forward: 0.06 },
+  picnic: { top: 0.4, front: 0.17, thigh: 1.5, knee: 1.45, forward: 0 },
+  table: { top: 0.4, front: 0.2, thigh: 1.5, knee: 1.45, forward: 0 }, // stools
+  roundTable: { top: 0.4, front: 0.2, thigh: 1.5, knee: 1.45, forward: 0 }, // stools
+  meditationCircle: { top: 0.165, front: 0, thigh: 1.45, knee: 0.25, forward: 0 }, // floor cushion, legs out
 }
 // Floor cushions use the model's SitFloor pose instead (legs stretched out, cloak spread behind her),
 // together with the SitFloorDrape shape that lays the cloak, robe and trim over the cushion.
 const FLOOR_SEATS = new Set(['meditationCircle'])
 const DRAPE = 'SitFloorDrape'
+// Every other seat uses the model's SitChair pose. It is made for the desk chair (seat top 0.42, front
+// edge 0.23 ahead of the seat spot), so on other seats she is lifted and shifted until her seat and the
+// seat's front edge line up. SitChairDrape tucks the robe, trim and legs around the seat, and the cloak
+// swaps to its own seated shape, AvatarCloakChair.
+const CHAIR_SEATS = new Set(Object.keys(SIT_POSES).filter((type) => !FLOOR_SEATS.has(type)))
+const CHAIR_TOP = 0.42
+const CHAIR_FRONT = 0.23
+const CHAIR_DRAPE = 'SitChairDrape'
+// The same seated pose, with the staff leaning on whatever is to hand at each kind of seat: the desk edge
+// (SitChair itself), the table edge for stools and picnic benches, the armrest of an armchair or the end
+// seat of a sofa, otherwise the front edge of the seat. A seat id ends with its place on the furniture;
+// on a sofa, place 1 has the armrest on her left.
+const STAFF_POSES: Record<string, string> = {
+  table: 'SitChairTable',
+  roundTable: 'SitChairRoundTable',
+  picnic: 'SitChairPicnic',
+  armchair: 'SitChairArmchair',
+  bench: 'SitChairBench',
+  sofa: 'SitChairSofa',
+}
+function chairPose(seatId: string | null | undefined) {
+  const type = seatType(seatId)
+  if (type === 'sofa' && seatId?.endsWith('-1')) return 'SitChairSofaArm'
+  return STAFF_POSES[type] ?? 'SitChair'
+}
+const CLOAK = 'AvatarCloak'
+// In an armchair the seated cloak is drawn in at the sides (ArmrestFit) so it stays between the armrests.
+// A sofa's armrests are far enough out that the cloak already clears them.
+const ARMREST_SEATS = new Set(['armchair'])
+const ARMREST_FIT = 'ArmrestFit'
+const CHAIR_CLOAK = 'AvatarCloakChair'
 // In SitFloor her boots and staff rest this far below her standing ground, so she is lowered by it.
 const FLOOR_DROP = -0.1264
 // The seat's furniture type, from a seat id such as "sofa-12-0".
@@ -145,7 +178,30 @@ export function dressWizard(copy: THREE.Object3D, look: AvatarLook) {
     line.bind(body.skeleton, body.bindMatrix)
     line.raycast = noRaycast
     body.parent?.add(line)
+    body.userData.outline = line
   }
+  // The seated cloak only shows while she sits on a chair.
+  showPart(copy, CHAIR_CLOAK, false)
+}
+
+// Every mesh (outlines included) carrying the named shape, with where to set its weight.
+function morphsNamed(model: THREE.Object3D, name: string) {
+  const out: { influences: number[]; index: number }[] = []
+  model.traverse((o) => {
+    const mesh = o as THREE.Mesh
+    const index = mesh.morphTargetDictionary?.[name]
+    if (index !== undefined && mesh.morphTargetInfluences) out.push({ influences: mesh.morphTargetInfluences, index })
+  })
+  return out
+}
+
+// Shows or hides one part of the model together with its ink outline.
+function showPart(model: THREE.Object3D, name: string, show: boolean) {
+  const part = model.getObjectByName(name)
+  if (!part) return
+  part.visible = show
+  const line = part.userData.outline as THREE.Object3D | undefined
+  if (line) line.visible = show
 }
 
 // Changes the colours of a model already dressed by dressWizard.
@@ -174,21 +230,23 @@ export function WizardModel({ look, moving, seat }: { look: AvatarLook; moving: 
   }, [model, look.robe, look.hair, look.skin])
 
   const { actions } = useAnimations(animations, root)
-  const current = useRef<'Walk' | 'Idle' | 'SitFloor' | null>(null)
+  const current = useRef<string | null>(null)
 
   useEffect(() => {
     actions.Idle?.reset().play()
     current.current = 'Idle'
     return () => {
-      actions.Idle?.stop()
-      actions.Walk?.stop()
-      actions.SitFloor?.stop()
+      for (const action of Object.values(actions)) action?.stop()
     }
   }, [actions])
 
   useFrame(() => {
-    const onFloor = FLOOR_SEATS.has(seatType(seat?.current)) && !!actions.SitFloor
-    const want = moving.current ? 'Walk' : onFloor ? 'SitFloor' : 'Idle'
+    const type = seatType(seat?.current)
+    const onFloor = FLOOR_SEATS.has(type) && !!actions.SitFloor
+    const onChair = CHAIR_SEATS.has(type) && !!actions.SitChair
+    const staffPose = chairPose(seat?.current)
+    const sitting = actions[staffPose] ? staffPose : 'SitChair'
+    const want = moving.current ? 'Walk' : onFloor ? 'SitFloor' : onChair ? sitting : 'Idle'
     if (want === current.current) return
     const next = actions[want]
     const prev = current.current ? actions[current.current] : undefined
@@ -207,17 +265,15 @@ export function WizardModel({ look, moving, seat }: { look: AvatarLook; moving: 
     }
     return { thighs: [get('thigh.L'), get('thigh.R')], shins: [get('shin.L'), get('shin.R')] }
   }, [model])
-  // Meshes (and their outlines) that carry the cloak's floor drape.
-  const drapes = useMemo(() => {
-    const out: { influences: number[]; index: number }[] = []
-    model.traverse((o) => {
-      const mesh = o as THREE.Mesh
-      const index = mesh.morphTargetDictionary?.[DRAPE]
-      if (index !== undefined && mesh.morphTargetInfluences) out.push({ influences: mesh.morphTargetInfluences, index })
-    })
-    return out
-  }, [model])
+  // Meshes (and their outlines) that carry the seated drape shapes.
+  const drapes = useMemo(() => morphsNamed(model, DRAPE), [model])
+  const chairDrapes = useMemo(() => morphsNamed(model, CHAIR_DRAPE), [model])
+  const armrestFits = useMemo(() => morphsNamed(model, ARMREST_FIT), [model])
+  const hasChairCloak = useMemo(() => !!model.getObjectByName(CHAIR_CLOAK), [model])
   const floor = useRef(false)
+  const chair = useRef(false)
+  const armrests = useRef(false)
+  const chairCloakShown = useRef(false)
   const sit = useRef(0)
   const pose = useRef<SitPose>(SIT_POSES.chair)
   const sideAxis = useMemo(() => new THREE.Vector3(), [])
@@ -228,16 +284,29 @@ export function WizardModel({ look, moving, seat }: { look: AvatarLook; moving: 
     if (want) {
       pose.current = want
       floor.current = FLOOR_SEATS.has(type) && drapes.length > 0
+      chair.current = CHAIR_SEATS.has(type) && hasChairCloak && !!animations.find((a) => a.name === 'SitChair')
+      armrests.current = ARMREST_SEATS.has(type)
     }
     sit.current = THREE.MathUtils.damp(sit.current, want ? 1 : 0, 8, Math.min(delta, 0.05))
     const s = sit.current < 0.002 ? 0 : sit.current
     const p = pose.current
     const f = floor.current
+    const c = chair.current
     if (f) root.current.position.set(0, s * FLOOR_DROP, 0)
+    else if (c) root.current.position.set(0, s * (p.top - CHAIR_TOP), s * (p.front - CHAIR_FRONT))
     else root.current.position.set(0, s * (p.top + HIP_PAD - HIP_STAND), s * p.forward)
     for (const d of drapes) d.influences[d.index] = f ? s : 0
-    // The floor pose comes from its own animation, so the legs are only bent for the other seats.
-    const legS = f ? 0 : s
+    for (const d of chairDrapes) d.influences[d.index] = c ? s : 0
+    for (const d of armrestFits) d.influences[d.index] = c && armrests.current ? s : 0
+    // Halfway into the chair pose the standing cloak gives way to the seated one.
+    const showChairCloak = c && s > 0.5
+    if (showChairCloak !== chairCloakShown.current) {
+      chairCloakShown.current = showChairCloak
+      showPart(model, CHAIR_CLOAK, showChairCloak)
+      showPart(model, CLOAK, !showChairCloak)
+    }
+    // The floor and chair poses come from their own animations, so the legs are only bent for the other seats.
+    const legS = f || c ? 0 : s
     root.current.getWorldQuaternion(tmpQuat)
     sideAxis.copy(X_AXIS).applyQuaternion(tmpQuat)
     const bend = (st: BoneState | null, angle: number) => {
