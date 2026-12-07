@@ -477,11 +477,17 @@ const PIECES: Record<FurnitureType, () => ReactNode> = {
       </Sway>
     </>
   ),
+  // A street lantern: a stepped stone base, a tapered iron pole with brass collars, and a framed glass
+  // lantern of lit glass, under a pointed cap with a brass finial. The frame is shaded like the
+  // rest of the furniture; only the glass glows.
   lantern: () => (
     <>
-      <C r={[0.1, 0.18]} h={0.14} p={[0, 0.07, 0]} c={PAL.stoneDark} seg={8} />
-      <C r={0.045} h={1.5} p={[0, 0.82, 0]} c={PAL.ink} seg={8} />
-      <B s={[0.3, 0.05, 0.3]} p={[0, 1.58, 0]} c={PAL.ink} />
+      <C r={[0.17, 0.22]} h={0.08} p={[0, 0.04, 0]} c={PAL.stoneDark} seg={8} />
+      <C r={[0.12, 0.15]} h={0.1} p={[0, 0.13, 0]} c={PAL.stone} seg={8} />
+      <C r={0.065} h={0.06} p={[0, 0.21, 0]} c={PAL.brass} seg={10} />
+      <C r={[0.035, 0.055]} h={1.32} p={[0, 0.9, 0]} c={PAL.ink} seg={8} />
+      <C r={0.07} h={0.05} p={[0, 1.57, 0]} c={PAL.brass} seg={10} />
+      <B s={[0.3, 0.04, 0.3]} p={[0, 1.61, 0]} c={PAL.ink} />
 
       <SoftGlow
         p={[0, 1.76, 0]}
@@ -490,15 +496,31 @@ const PIECES: Record<FurnitureType, () => ReactNode> = {
         opacity={0.15}
       />
 
+      {/* Lit glass, solid so nothing behind it shows through (see-through panes overlapped into a dark
+          cross). Same brightness as the old lamp; the sides are a deeper amber than the front and back, so the box
+          keeps its depth. */}
       <Select enabled>
-        <mesh position={[0, 1.76, 0]} material={glow('#ffd98a', 0.9)}>
-          <boxGeometry args={[0.22, 0.3, 0.22]} />
+        <mesh position={[0, 1.78, 0.1]} material={glow('#ffd98a', 0.9)}>
+          <boxGeometry args={[0.2, 0.28, 0.01]} />
+        </mesh>
+        <mesh position={[0, 1.78, -0.1]} material={glow('#ffd98a', 0.9)}>
+          <boxGeometry args={[0.2, 0.28, 0.01]} />
+        </mesh>
+        <mesh position={[0.1, 1.78, 0]} material={glow('#f0b45a', 0.9)}>
+          <boxGeometry args={[0.01, 0.28, 0.2]} />
+        </mesh>
+        <mesh position={[-0.1, 1.78, 0]} material={glow('#f0b45a', 0.9)}>
+          <boxGeometry args={[0.01, 0.28, 0.2]} />
         </mesh>
       </Select>
+      {/* the iron frame: four corner posts and a rim above */}
+      {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => <B key={`${sx}${sz}`} s={[0.035, 0.32, 0.035]} p={[sx * 0.11, 1.78, sz * 0.11]} c={PAL.ink} />))}
+      <B s={[0.3, 0.04, 0.3]} p={[0, 1.95, 0]} c={PAL.ink} />
 
-      <mesh position={[0, 2.0, 0]} material={toon(PAL.ink)} castShadow>
+      <mesh position={[0, 2.07, 0]} rotation={[0, Math.PI / 4, 0]} material={toon(PAL.ink)} castShadow>
         <coneGeometry args={[0.24, 0.2, 4]} />
       </mesh>
+      <S r={0.035} p={[0, 2.19, 0]} c={PAL.brass} />
     </>
   ),
   tree: () => (
