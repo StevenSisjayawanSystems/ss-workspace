@@ -235,12 +235,13 @@ function syllable({ at, length, pitch, from, to, volume = 0.09, breath = 0, hold
 }
 
 const REACTIONS: Record<string, () => void> = {
-  // "Hey~": up, then down.
-  wave: () => syllable({ at: 0, length: 0.36, pitch: [1.1, 1.45, 1.15], from: 'e', to: 'i', hold: 0.3 }),
-  // "Hehe~": a shy little giggle, the second "he" higher and a bit wobbly.
+  // "Hi!": short and punchy, starting high and dropping.
+  wave: () => syllable({ at: 0, length: 0.2, pitch: [1.65, 1.45, 1.3], from: 'a', to: 'i', hold: 0.2, sustain: 0.7, volume: 0.1 }),
+  // "Hehehe~": a shy little giggle, each "he" a step higher, the last one longer and a bit wobbly.
   heart: () => {
-    syllable({ at: 0, length: 0.12, pitch: [1.4, 1.35], from: 'h', to: 'e', volume: 0.07 })
-    syllable({ at: 0.15, length: 0.2, pitch: [1.55, 1.45, 1.5], from: 'h', to: 'e', volume: 0.08, vibrato: 0.04, vibratoRate: 8 })
+    syllable({ at: 0, length: 0.1, pitch: [1.4, 1.35], from: 'h', to: 'e', volume: 0.065 })
+    syllable({ at: 0.13, length: 0.1, pitch: [1.48, 1.42], from: 'h', to: 'e', volume: 0.07 })
+    syllable({ at: 0.26, length: 0.2, pitch: [1.58, 1.48, 1.52], from: 'h', to: 'e', volume: 0.08, vibrato: 0.04, vibratoRate: 8 })
   },
   // "Haha!": two beats, the second a little higher, longer and stronger, like an exclamation.
   laugh: () => {
