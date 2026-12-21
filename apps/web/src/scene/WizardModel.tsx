@@ -176,6 +176,9 @@ export function dressWizard(copy: THREE.Object3D, look: AvatarLook) {
     line.quaternion.copy(body.quaternion)
     line.scale.copy(body.scale)
     line.bind(body.skeleton, body.bindMatrix)
+    // Share the body's shape names so the outline follows the seated drapes (and the armrest fit) too;
+    // otherwise it keeps the standing shape and shows as a dark patch beside the draped cloak.
+    if (body.morphTargetDictionary) line.morphTargetDictionary = body.morphTargetDictionary
     line.raycast = noRaycast
     body.parent?.add(line)
     body.userData.outline = line
