@@ -173,6 +173,16 @@ export const Icon = {
       <path d="M12 3.500l2.500 5.300 5.800.8-4.200 4 1 5.700-5.100-2.800-5.100 2.800 1-5.700-4.200-4 5.800-.8z" />
     </Svg>
   ),
+  // A party popper: a striped cone, two streamers, and a sparkle and a speck of confetti flying out of
+  // its mouth. The cheer reaction's button.
+  party: () => (
+    <Svg>
+      <path d="M2.500 21.500 8 7.500l8.500 8.500z" />
+      <path d="M5.200 15l3.800 3.800M6.800 11l6.200 6.200" />
+      <path d="M11.200 6.800c-.3-2.400 1.600-3.800 3.400-3.300M17 12.500c1.900-1.200 3.900-.4 4.500 1.200" />
+      <path d="M19 3.200v2.600M17.700 4.500h2.600M17.200 8.800h.01" />
+    </Svg>
+  ),
   sun: () => (
     <Svg>
       <circle cx="12" cy="12" r="4" />

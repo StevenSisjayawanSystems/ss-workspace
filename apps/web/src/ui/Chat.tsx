@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { closeTalk, everyone, openTalk, sendChat, sendEmote, talkOf, useNet, type Emote } from '../net/net'
 import { when } from '../time'
 import { useVoice } from '../voice/voice'
+import { useChatSound } from '../sound'
 import { Icon } from './icons'
 import { Rich, useMentions } from './Mention'
 import { Quests } from './Quests'
@@ -11,7 +12,7 @@ const EMOTE_ICONS: [Emote, () => React.JSX.Element, string][] = [
   ['wave', Icon.wave, 'Wave'],
   ['heart', Icon.heart, 'Send a heart'],
   ['laugh', Icon.laugh, 'Laugh'],
-  ['cheer', Icon.cheer, 'Cheer'],
+  ['cheer', Icon.party, 'Cheer'],
 ]
 
 // Messages from the same person within this long are shown under one name.
@@ -126,6 +127,7 @@ export function Chat({ docked = false }: { docked?: boolean }) {
         <button className={`chat-tool ${choosing ? 'on' : ''}`} aria-label="Message someone" title="Message someone" onClick={() => setChoosing(!choosing)}>
           <Icon.people />
         </button>
+        <SoundToggle />
         {!docked && !sheet && (
           <button className="chat-tool" aria-label={tall ? 'Shrink chat' : 'Expand chat'} title={tall ? 'Shrink chat' : 'Expand chat'} onClick={() => setTall(!tall)}>
             {tall ? <Icon.shrink /> : <Icon.expand />}
@@ -197,5 +199,16 @@ export function Chat({ docked = false }: { docked?: boolean }) {
       </form>
     </div>
     </>
+  )
+}
+
+// Turns the room's chat and reaction sounds on and off. Messages and mentions meant for you still chime.
+function SoundToggle() {
+  const { on, set } = useChatSound()
+  const label = on ? 'Mute room chat and reaction sounds' : 'Turn room chat and reaction sounds on'
+  return (
+    <button className={`chat-tool ${on ? '' : 'off'}`} aria-pressed={!on} aria-label={label} title={label} onClick={() => set(!on)}>
+      {on ? <Icon.volume /> : <Icon.volumeOff />}
+    </button>
   )
 }
