@@ -105,7 +105,7 @@ export const FOOTPRINTS: Record<FurnitureType, [number, number] | null> = {
   table: [2, 2],
   counter: [4, 1],
   stove: [1, 1],
-  reception: [3, 1],
+  reception: [4, 1],
   noticeBoard: [2, 1],
   bench: [2, 1],
   hearth: [2, 1],
@@ -189,8 +189,8 @@ export const FURNITURE: Furniture[] = [
   { type: 'crate', x: 7, z: 17 },
 
   // Entrance hall
-  // The desk, the rug and the bench all sit across the middle of the visible floor (z 19-19.5).
-  { type: 'reception', x: 10, z: 19, rot: 1 },
+  // The desk, the rug and the bench all sit across the middle of the visible floor (z 19.5).
+  { type: 'reception', x: 10, z: 19.5, rot: 1 },
   { type: 'noticeBoard', x: 14.5, z: 17 },
   { type: 'rug', x: 12, z: 19.5 },
   { type: 'plant', x: 9, z: 23 },
@@ -204,6 +204,7 @@ export const FURNITURE: Furniture[] = [
   { type: 'hearth', x: 18.5, z: 17 },
   { type: 'sofa', x: 18.5, z: 20, rot: 2 },
   { type: 'armchair', x: 17, z: 19, rot: 1 },
+  { type: 'armchair', x: 20, z: 19, rot: 3 },
   { type: 'gramophone', x: 23, z: 17 },
   { type: 'table', x: 21.5, z: 21.5 },
   { type: 'barrel', x: 17, z: 23 },

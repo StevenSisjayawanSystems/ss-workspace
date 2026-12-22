@@ -381,15 +381,16 @@ const PIECES: Record<FurnitureType, () => ReactNode> = {
       <C r={0.12} h={1.4} p={[0, 1.5, -0.32]} c={PAL.ink} seg={8} />
     </>
   ),
+  // Four tiles long, so its middle lines up with the rug in front of it (both on z 19.5).
   reception: () => (
     <>
-      <B s={[2.8, 0.9, 0.7]} p={[0, 0.45, 0]} c={PAL.wood} />
-      <B s={[2.96, 0.1, 0.86]} p={[0, 0.95, 0]} c={PAL.woodDark} />
-      <B s={[2.5, 0.5, 0.04]} p={[0, 0.5, 0.36]} c={PAL.teal} />
+      <B s={[3.8, 0.9, 0.7]} p={[0, 0.45, 0]} c={PAL.wood} />
+      <B s={[3.96, 0.1, 0.86]} p={[0, 0.95, 0]} c={PAL.woodDark} />
+      <B s={[3.5, 0.5, 0.04]} p={[0, 0.5, 0.36]} c={PAL.teal} />
       <C r={0.2} h={0.03} p={[0, 0.5, 0.385]} c={PAL.brass} rot={[Math.PI / 2, 0, 0]} />
-      <B s={[0.5, 0.06, 0.36]} p={[-0.8, 1.03, 0]} c={PAL.parchment} r={[0, 0.2, 0]} />
-      <C r={0.09} h={0.05} p={[0.9, 1.02, 0.1]} c={PAL.brass} />
-      <S r={0.08} p={[0.9, 1.08, 0.1]} c={PAL.brass} />
+      <B s={[0.5, 0.06, 0.36]} p={[-1.1, 1.03, 0]} c={PAL.parchment} r={[0, 0.2, 0]} />
+      <C r={0.09} h={0.05} p={[1.2, 1.02, 0.1]} c={PAL.brass} />
+      <S r={0.08} p={[1.2, 1.08, 0.1]} c={PAL.brass} />
       <Flicker speed={2} amount={0.06}>
         <G r={0.12} p={[0.2, 1.22, -0.1]} c="#ffd98a" k={1.5} />
       </Flicker>
