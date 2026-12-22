@@ -138,6 +138,10 @@ const deskRow = (z: number, rot: 0 | 2, chairZ: number): Furniture[] =>
     { type: 'chair' as const, x, z: chairZ, rot: rot === 0 ? (2 as const) : (0 as const) },
   ])
 
+// Balancing a room: the camera looks down from the front (high x and z) at about 35 degrees, so the
+// low front walls (1 unit high) hide about a tile of floor behind them while the tall back walls hide
+// none. The floor you can actually see is centred about half a tile back from the room's own centre,
+// and that is the point the middle of each room (rugs, tables, the grove's circle) is set on.
 export const FURNITURE: Furniture[] = [
   // Main workroom
   ...deskRow(9, 0, 10),
@@ -147,10 +151,11 @@ export const FURNITURE: Furniture[] = [
   { type: 'plant', x: 23, z: 8 },
   { type: 'plant', x: 1, z: 15 },
   { type: 'plant', x: 23, z: 15 },
-  { type: 'lantern', x: 8, z: 8 },
-  { type: 'lantern', x: 16, z: 8 },
-  { type: 'lantern', x: 8, z: 15 },
-  { type: 'lantern', x: 16, z: 15 },
+  // Lanterns stand in the middle of the gaps between desk columns (desks at x 4-5, 9-10, 14-15, 19-20).
+  { type: 'lantern', x: 7, z: 8 },
+  { type: 'lantern', x: 17, z: 8 },
+  { type: 'lantern', x: 7, z: 15 },
+  { type: 'lantern', x: 17, z: 15 },
 
   // Library nooks
   { type: 'bookshelf', x: 1.5, z: 1 },
@@ -164,7 +169,7 @@ export const FURNITURE: Furniture[] = [
   { type: 'shelfLow', x: 1.5, z: 4 },
   { type: 'shelfLow', x: 6.5, z: 4 },
   { type: 'armchair', x: 4, z: 3 },
-  { type: 'rug', x: 4, z: 4.2 },
+  { type: 'rug', x: 4, z: 3.5 },
 
   // Council chambers
   { type: 'roundTable', x: 12, z: 3.5 },
@@ -178,39 +183,43 @@ export const FURNITURE: Furniture[] = [
   { type: 'stove', x: 1, z: 17, rot: 1 },
   { type: 'counter', x: 1, z: 19.5, rot: 1 },
   { type: 'plant', x: 1, z: 23 },
-  { type: 'table', x: 4.5, z: 20.5 },
+  { type: 'table', x: 3.5, z: 19.5 },
   { type: 'barrel', x: 7, z: 23 },
   { type: 'barrel', x: 6, z: 23 },
   { type: 'crate', x: 7, z: 17 },
 
   // Entrance hall
+  // The desk, the rug and the bench all sit across the middle of the visible floor (z 19-19.5).
   { type: 'reception', x: 10, z: 19, rot: 1 },
   { type: 'noticeBoard', x: 14.5, z: 17 },
-  { type: 'rug', x: 12, z: 20.5 },
+  { type: 'rug', x: 12, z: 19.5 },
   { type: 'plant', x: 9, z: 23 },
   { type: 'plant', x: 15, z: 23 },
-  { type: 'bench', x: 15, z: 20.5, rot: 3 },
+  { type: 'bench', x: 15, z: 19.5, rot: 3 },
   { type: 'lantern', x: 9, z: 17 },
 
   // Tavern lounge
-  { type: 'hearth', x: 21.5, z: 17 },
-  { type: 'rug', x: 21.5, z: 18.7 },
-  { type: 'sofa', x: 21.5, z: 20, rot: 2 },
-  { type: 'armchair', x: 23, z: 19, rot: 3 },
-  { type: 'gramophone', x: 17, z: 17 },
-  { type: 'table', x: 18.5, z: 21.5 },
-  { type: 'barrel', x: 23, z: 23 },
-  { type: 'barrel', x: 22, z: 23 },
-  { type: 'plant', x: 17, z: 23 },
+  // The hearth group sits just left of the middle of the visible floor, as near it as it can while the
+  // door from the workroom (x 20) stays clear; the gramophone, table and plant balance it on the right.
+  { type: 'hearth', x: 18.5, z: 17 },
+  { type: 'sofa', x: 18.5, z: 20, rot: 2 },
+  { type: 'armchair', x: 17, z: 19, rot: 1 },
+  { type: 'gramophone', x: 23, z: 17 },
+  { type: 'table', x: 21.5, z: 21.5 },
+  { type: 'barrel', x: 17, z: 23 },
+  { type: 'barrel', x: 18, z: 23 },
+  { type: 'plant', x: 23, z: 23 },
 
-  // Garden terrace
+  // Garden terrace. The camera looks in from the front (high x + z), so the trees stand along the back
+  // and left edges, behind the pond and benches rather than in front of them, and the way from the
+  // workroom to the grove gate (x 29) is kept clear.
   { type: 'pond', x: 29, z: 6 },
   { type: 'bench', x: 28.5, z: 9, rot: 2 },
   { type: 'tree', x: 26, z: 8 },
   { type: 'tree', x: 26, z: 2 },
-  { type: 'tree', x: 32, z: 3 },
-  { type: 'tree', x: 33, z: 9 },
-  { type: 'picnic', x: 29.5, z: 12.5 },
+  { type: 'tree', x: 32, z: 2 },
+  { type: 'tree', x: 29, z: 1 },
+  { type: 'picnic', x: 32.5, z: 12.5 },
   { type: 'lantern', x: 25, z: 10 },
   { type: 'lantern', x: 25, z: 13 },
 
@@ -220,8 +229,8 @@ export const FURNITURE: Furniture[] = [
   { type: 'lantern', x: 21, z: 25 },
 
   // Meditation grove: cushions in a ring around a quiet stone
-  { type: 'meditationCircle', x: 29, z: 20 },
-  { type: 'tree', x: 26, z: 17 },
+  { type: 'meditationCircle', x: 29, z: 19 },
+  { type: 'tree', x: 25, z: 16 },
   { type: 'tree', x: 33, z: 16 },
   { type: 'lantern', x: 27, z: 16 },
   { type: 'lantern', x: 31, z: 16 },
@@ -238,7 +247,7 @@ export type WallDecorType = 'window' | 'stainedGlass' | 'mirror' | 'frontDoor'
 
 // Mounted on the south ('s') or east ('e') face of the wall tile at (x, z).
 export const WALL_DECOR: { type: WallDecorType; x: number; z: number; face: 's' | 'e' }[] = [
-  { type: 'window', x: 4, z: 0, face: 's' },
+  { type: 'window', x: 7, z: 0, face: 's' },
   { type: 'mirror', x: 10, z: 0, face: 's' },
   { type: 'stainedGlass', x: 12, z: 0, face: 's' },
   { type: 'window', x: 14, z: 0, face: 's' },
